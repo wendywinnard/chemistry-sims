@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calorimetry simulation: enthalpy of combustion</title>
+<style>
+:root{--navy:#003088;--ink:#1B2A3A;--mute:#56666F;--line:#C9D6DA;--soft:#E6ECF7;--red:#C00000;--green:#1E7B34}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(90deg,#003088,#1F4DAA);color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.92}
+main{max-width:1180px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--navy)}
+#caption{border:1px solid var(--navy);border-radius:6px;background:#F5F8FD;padding:9px 12px;font-size:15px;min-height:52px;margin-top:8px}
+#warn{color:#9C0006;font-weight:bold;font-size:13px;min-height:18px;margin-top:4px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;font-size:13px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff}button.primary:hover{background:#00246A}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.row label{font-size:13px}
+select,input[type=number],input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+table.data{border-collapse:collapse;width:100%;font-size:13px}
+table.data td{border:1px solid #333;padding:3px 6px}
+table.data td.v{width:90px;text-align:center;color:var(--red);font-weight:bold}
+ol.steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li.done{color:var(--green)}ol.steps li.done::marker{content:"\2713  "}
+ol.steps li.now{font-weight:bold;color:var(--navy)}
+canvas{width:100%;height:210px;display:block;border:1px solid var(--line);border-radius:6px}
+.calc{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center;font-size:14px}
+.calc .fb{grid-column:1/-1;font-size:13px;margin:-2px 0 4px;min-height:0}
+.ok{color:var(--green)}.bad{color:#9C0006}
+.bars{margin-top:8px}.bar{height:22px;border-radius:4px;color:#fff;font-size:12px;line-height:22px;padding:0 8px;margin:4px 0;white-space:nowrap;overflow:hidden}
+.wide{grid-column:1/-1}
+.small{font-size:12px;color:var(--mute)}
+.reasons label{display:block;font-size:14px;margin:4px 0}
+</style></head><body>
+<header><h1>Calorimetry: how to measure the enthalpy of combustion</h1><p>Burn a fuel to heat water, record your measurements, then calculate &Delta;<sub>c</sub>H and compare it with the accepted value.</p></header>
+<main>
+<section class="card">
+<h2>Laboratory bench</h2>
+<svg id="svg" viewBox="0 0 660 400" width="100%" role="img" aria-label="Calorimetry apparatus">
+ <defs>
+  <clipPath id="canClip"><rect x="287" y="145" width="86" height="105"/></clipPath>
+  <clipPath id="burnerClip"><path d="M-40 358 C-40 335 -18 326 -6 322 L6 322 C18 326 40 335 40 358 Z"/></clipPath>
+  <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#4a7bd8"/><stop offset=".25" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff7a1a"/></linearGradient>
+ </defs>
+ <rect x="0" y="0" width="660" height="400" fill="#fff"/>
+ <text id="fuelName" x="30" y="48" text-anchor="start" font-size="20" fill="#C00000">methanol</text>
+ <text id="tempBig" x="30" y="90" text-anchor="start" font-size="40" fill="#C00000"></text>
+ <rect x="22" y="358" width="616" height="8" fill="#555"/>
+ <!-- posts -->
+ <rect x="258" y="112" width="9" height="246" fill="#b07a52"/><rect x="393" y="112" width="9" height="246" fill="#b07a52"/>
+ <!-- balance -->
+ <g id="balance">
+  <rect x="75" y="336" width="110" height="6" fill="#888" stroke="#555"/>
+  <rect x="60" y="342" width="140" height="16" fill="#f0e6b0" stroke="#666"/>
+  <rect x="82" y="343.5" width="68" height="13" fill="#dfe8d0" stroke="#555"/>
+  <text id="balText" x="116" y="354" text-anchor="middle" font-size="12" font-family="'Courier New',monospace" fill="#222">000.00</text>
+  <text x="168" y="354" font-size="12" fill="#666">g</text>
+ </g>
+ <!-- draught screens -->
+ <g id="screens" style="display:none"><rect x="222" y="262" width="6" height="96" fill="rgba(110,150,200,.35)" stroke="#6b8fb8"/><rect x="432" y="262" width="6" height="96" fill="rgba(110,150,200,.35)" stroke="#6b8fb8"/><rect x="224" y="258" width="212" height="4" fill="rgba(110,150,200,.25)" stroke="#6b8fb8"/></g>
+ <!-- calorimeter group -->
+ <g id="canG">
+  <rect x="258" y="252" width="144" height="5" fill="#b07a52"/>
+  <rect x="285" y="143" width="90" height="109" rx="4" fill="rgba(240,215,150,.25)" stroke="#d1a84e" stroke-width="3"/>
+  <g clip-path="url(#canClip)"><rect id="water" x="287" y="200" width="86" height="50" fill="#3fc1c9" opacity=".7"/></g>
+  <g id="probes" style="opacity:0">
+   <rect x="332" y="98" width="8" height="142" rx="4" fill="#f4f4f4" stroke="#888"/>
+   <rect id="merc" x="334.5" y="200" width="3" height="38" fill="#d11"/>
+   <circle cx="336.5" cy="238" r="4.2" fill="#d11"/>
+   <g id="stir"><line x1="352" y1="128" x2="352" y2="228" stroke="#8a5a2b" stroke-width="3"/><ellipse cx="344" cy="232" rx="14" ry="5" fill="none" stroke="#8a5a2b" stroke-width="3"/></g>
+  </g>
+  <g font-size="10" fill="#222"><text x="232" y="108" text-anchor="end">thermometer</text><line x1="236" y1="105" x2="334" y2="105" stroke="#333"/>
+   <text x="232" y="200" text-anchor="end">calorimeter</text><line x1="236" y1="197" x2="287" y2="197" stroke="#333"/>
+   <text x="428" y="132" >stirrer</text><line x1="352" y1="129" x2="424" y2="129" stroke="#333"/></g>
+ </g>
+ <!-- measuring cylinder (pouring) -->
+ <g id="cyl" style="display:none"><g transform="translate(300,70) rotate(-62)"><rect x="-8" y="-60" width="16" height="70" fill="#e8f6f8" stroke="#777"/><rect x="-7" y="-20" width="14" height="30" fill="#3fc1c9" opacity=".7"/></g><line id="stream" x1="315" y1="105" x2="326" y2="170" stroke="#7fd6dc" stroke-width="4"/></g>
+ <!-- burner -->
+ <g id="burner">
+  <path d="M-40 358 C-40 335 -18 326 -6 322 L-6 312 L6 312 L6 322 C18 326 40 335 40 358 Z" fill="#e7d9f2" stroke="#444" stroke-width="1.5"/>
+  <g clip-path="url(#burnerClip)"><rect id="fuelLvl" x="-40" y="346" width="80" height="12" fill="#c8a6e0"/></g>
+  <rect x="-2.5" y="298" width="5" height="22" fill="#eadfa8" stroke="#888" stroke-width=".6"/>
+  <g id="flame" style="display:none"><path d="M0 0 C-12 -12 -9 -28 0 -46 C9 -28 12 -12 0 0 Z" fill="url(#flameG)"/></g>
+  <text id="fuelTag" x="0" y="352" font-size="8" text-anchor="middle" fill="#555">methanol</text>
+ </g>
+ <g id="lid"><path d="M-15 0 Q-15 -23 0 -23 Q15 -23 15 0 Z" fill="#fafafa" stroke="#555" stroke-width="1.3"/></g>
+ <g id="losses" style="display:none" stroke="#e07a1a" stroke-dasharray="3 3" fill="none" stroke-width="1.5"></g>
+ <text id="burnerLbl" x="0" y="385" font-size="10" text-anchor="middle" fill="#333">spirit burner</text>
+</svg>
+<div id="caption"></div><div id="warn"></div>
+<div class="row" id="speedRow"><span class="small">Simulation speed:</span>
+ <button data-sp="1">&times;1</button><button data-sp="5">&times;5</button><button data-sp="20">&times;20</button>
+ <button id="pauseBtn">Pause</button><span class="small" id="clock"></span></div>
+</section>
+
+<section style="display:grid;gap:12px;align-content:start">
+ <div class="card"><h2>Controls</h2>
+  <div class="row"><label for="fuelSel">Fuel:</label><select id="fuelSel"></select>
+   <label for="vol">Water:</label><input id="vol" type="number" min="50" max="150" step="10" value="100" style="width:64px"> cm&sup3;
+   <button id="btnPour" class="primary">Pour water</button></div>
+  <div class="row"><button id="btnProbe">Add thermometer and stirrer</button>
+   <label><input type="checkbox" id="chkScreens"> Draught screens</label>
+   <label>Gap <input type="range" id="gap" min="2" max="7" step="0.5" value="4" style="width:90px"> <span id="gapVal">4</span> cm</label></div>
+  <div class="row"><button id="btnMove">Move burner under calorimeter</button><button id="btnLid">Take lid off</button><button id="btnLight" class="primary">Light the wick</button>
+   <label><input type="checkbox" id="chkStir"> Stir</label></div>
+  <div class="row"><button id="rec_m0">Record start mass</button><button id="rec_t0">Record start temperature</button><button id="rec_t1">Record end temperature</button><button id="rec_m1">Record end mass</button></div>
+  <div class="row"><button id="btnNew">Start again</button></div>
+ </div>
+ <div class="card"><h2>Method</h2><ol class="steps" id="steps"></ol></div>
+ <div class="card"><h2>Results table</h2>
+  <table class="data"><tbody id="tbl"></tbody></table></div>
+ <div class="card"><h2>Temperature against time</h2><canvas id="graph" width="520" height="210"></canvas></div>
+</section>
+
+<section class="card wide"><h2>Calculation</h2><div id="calcLocked" class="small">Complete the experiment and record all four measurements to unlock the calculation.</div>
+ <div id="calcBox" style="display:none">
+  <p class="small">Use <i>q</i> = <i>m</i> &times; <i>c</i> &times; &Delta;<i>T</i>, with <i>c</i> = 4.2 J g<sup>&minus;1</sup> K<sup>&minus;1</sup> and 1 cm&sup3; of water = 1 g. Type each answer and press Check.</p>
+  <div class="calc" id="calcRows"></div>
+  <div id="compare" style="display:none">
+   <h2 style="margin-top:14px">Compare with the accepted value</h2>
+   <div id="cmpText"></div><div class="bars" id="cmpBars"></div>
+   <p style="margin:10px 0 4px"><b>Why is there such a large difference?</b> Tick every reason that applies.</p>
+   <div class="reasons" id="reasons"></div>
+   <div class="row"><button id="btnReasons" class="primary">Check my reasons</button></div><div id="reasonFb" style="font-size:14px"></div>
+   <div id="energy" style="display:none"><h2 style="margin-top:12px">Where did the energy go?</h2><div class="bars" id="energyBars"></div><p class="small" id="energyNote"></p></div>
+  </div></div></section>
+</main>
+<script>
+const FUELS={
+ methanol:{name:'methanol',formula:'CH₃OH',mrWork:'(1 × 12) + (4 × 1) + (1 × 16)',mr:32,dH:-726,eff:.58,rate:.010},
+ ethanol:{name:'ethanol',formula:'C₂H₅OH',mrWork:'(2 × 12) + (6 × 1) + (1 × 16)',mr:46,dH:-1367,eff:.60,rate:.010},
+ 'propan-1-ol':{name:'propan-1-ol',formula:'C₃H₇OH',mrWork:'(3 × 12) + (8 × 1) + (1 × 16)',mr:60,dH:-2021,eff:.60,rate:.009},
+ 'butan-1-ol':{name:'butan-1-ol',formula:'C₄H₉OH',mrWork:'(4 × 12) + (10 × 1) + (1 × 16)',mr:74,dH:-2676,eff:.61,rate:.008},
+ hexane:{name:'hexane',formula:'C₆H₁₄',mrWork:'(6 × 12) + (14 × 1)',mr:86,dH:-4163,eff:.64,rate:.0095}};
+const C_W=4.2, $=id=>document.getElementById(id);
+let S, speed=5, paused=false, last=performance.now();
+function rnd(a,b){return a+Math.random()*(b-a)}
+function newRun(keepFuel){
+  const f=keepFuel||$('fuelSel').value||'methanol';
+  const tare=rnd(112,118), fm=rnd(8.5,9.5);
+  S={fuel:f,water:+$('vol').value||100,pouring:0,poured:false,probe:false,onBal:true,bx:130,by:-22,lidOn:true,lx:130,ly:314,
+     lit:false,everLit:false,screens:$('chkScreens').checked,gap:+$('gap').value,stir:$('chkStir').checked,
+     t:0,T0:rnd(17,21),Tb:0,Tr:0,tare,fm,eff:0,rec:{mw:null,m0:null,t0:null,t1:null,m1:null},series:[],lastSample:0,done:false,noise:0,boil:false,burned:0,calcOn:false};
+  S.Tb=S.T0;S.Tr=S.T0;
+  $('vol').disabled=false;$('fuelSel').disabled=false;
+  render(true);buildCalc();$('calcBox').style.display='none';$('calcLocked').style.display='';$('compare').style.display='none';warn('');
+}
+function warn(m){$('warn').textContent=m}
+function balanceMass(){return S.tare+S.fm}
+function reading(){return Math.round(S.Tr*2)/2}
+function fmt(x,d){return (+x).toFixed(d)}
+// ---------- actions ----------
+$('btnPour').onclick=()=>{
+  if(S.poured||S.pouring){return warn('The water is already in the calorimeter. Press Start again to change the volume.')}
+  S.water=Math.max(50,Math.min(150,+$('vol').value||100));$('vol').value=S.water;S.pouring=0.001;$('vol').disabled=true;$('fuelSel').disabled=true;warn('');};
+$('btnProbe').onclick=()=>{ if(!S.poured)return warn('Fill the calorimeter with water first.'); S.probe=true; warn('');};
+$('btnMove').onclick=()=>{
+  if(S.lit)return warn('Snuff the flame out with the lid before moving the burner.');
+  if(S.onBal){S.onBal=false}else{S.onBal=true}warn('');};
+$('btnLid').onclick=()=>{
+  if(S.lit){S.lit=false;S.lidOn=true;S.done=true;speed=1;warn('');return}
+  if(S.lidOn){S.lidOn=false}else{S.lidOn=true}warn('');};
+$('btnLight').onclick=()=>{
+  if(S.lit)return;
+  if(!S.poured||!S.probe)return warn('Set up the calorimeter first: add the water, thermometer and stirrer.');
+  if(S.onBal)return warn('Place the spirit burner under the calorimeter before lighting it.');
+  if(S.rec.m0==null)return warn('Weigh the burner, lid and fuel first, and record the start mass.');
+  if(S.rec.t0==null)return warn('Record the starting temperature before lighting the wick.');
+  if(S.fm<=0.05)return warn('This burner has run out of fuel. Press Start again.');
+  S.lidOn=false;S.lit=true;S.everLit=true;S.t=0;S.series=[];S.lastSample=-1;S.burned=0;
+  const F=FUELS[S.fuel];
+  S.eff=Math.max(.3,Math.min(.85,(F.eff+(S.screens?.09:0)-(S.gap-4)*.025)*(1+rnd(-.02,.02))));warn('');};
+$('chkScreens').onchange=e=>{S.screens=e.target.checked};
+$('gap').oninput=e=>{S.gap=+e.target.value;$('gapVal').textContent=e.target.value};
+$('chkStir').onchange=e=>{S.stir=e.target.checked};
+$('rec_m0').onclick=()=>{
+  if(S.everLit)return warn('The start mass must be recorded before the burner is lit. Press Start again to repeat.');
+  if(!S.onBal)return warn('The burner must be on the balance to be weighed.');
+  if(!S.lidOn)return warn('Put the lid back on: the mass is of the burner, lid and fuel together.');
+  S.rec.m0=+fmt(balanceMass(),2);warn('');};
+$('rec_t0').onclick=()=>{ if(!S.probe)return warn('Add the thermometer first.'); if(S.everLit)return warn('The starting temperature must be recorded before lighting.'); S.rec.t0=reading();S.rec.mw=S.water;warn('');};
+$('rec_t1').onclick=()=>{ if(!S.everLit)return warn('Burn the fuel first.'); if(S.lit)return warn('Snuff the flame out first, then record the temperature.'); S.rec.t1=reading();warn('');};
+$('rec_m1').onclick=()=>{ if(!S.everLit||S.lit)return warn('Snuff the flame out first.'); if(!S.onBal)return warn('Move the burner back onto the balance to weigh it.'); if(!S.lidOn)return warn('Put the lid on first.'); S.rec.m1=+fmt(balanceMass(),2);warn('');};
+$('btnNew').onclick=()=>newRun();
+$('fuelSel').onchange=()=>newRun();
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause'};
+Object.keys(FUELS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;$('fuelSel').appendChild(o)});
+// ---------- physics ----------
+function step(dt){
+  if(S.pouring>0&&S.pouring<1){S.pouring=Math.min(1,S.pouring+dt/(1.8*Math.max(1,speed/5)));if(S.pouring>=1){S.poured=true}}
+  const F=FUELS[S.fuel], m=S.water, Ccap=m*C_W;
+  if(S.poured){
+    if(S.lit){
+      const dm=Math.min(F.rate*dt,S.fm);S.fm-=dm;S.burned+=dm;
+      const Q=dm/F.mr*Math.abs(F.dH)*1000*S.eff;S.Tb+=Q/Ccap;
+      if(S.fm<=0.02){S.lit=false;S.lidOn=true;S.done=true}
+    }
+    S.Tb-=0.35*(S.Tb-S.T0)*dt/Ccap;
+    if(S.Tb>=99.5){S.Tb=99.5;S.boil=true}
+    const lag=S.stir?0.5:2.5;S.Tr+= (target()-S.Tr)*(1-Math.exp(-dt/lag));
+    if(S.everLit){S.t+=dt;
+      if(S.t-S.lastSample>=1&&S.t<900){S.series.push([S.t,S.Tr]);S.lastSample=S.t}}
+  }
+}
+function target(){
+  if(!S.probe)return S.T0;
+  if(S.stir)return S.Tb;
+  S.noise+=(Math.random()-.5)*.3;S.noise*=.97;
+  return S.T0+.85*(S.Tb-S.T0)+S.noise*Math.max(.5,(S.Tb-S.T0)*.05);
+}
+// ---------- drawing ----------
+let flick=0;
+function render(force){
+  $('fuelName').textContent=FUELS[S.fuel].name;$('fuelTag').textContent=FUELS[S.fuel].name;
+  const lvlFrac=S.pouring>=1?1:S.pouring;
+  const level=Math.min(100,(S.water/160)*95)*(S.poured?1:lvlFrac);
+  $('water').setAttribute('y',250-level);$('water').setAttribute('height',level+1);
+  $('probes').style.opacity=S.probe?1:0;
+  const mh=Math.max(2,Math.min(138,(S.Tr-10)/90*135));$('merc').setAttribute('y',238-mh);$('merc').setAttribute('height',mh);
+  $('tempBig').textContent=S.probe?(fmt(reading(),1)+' °C'):'';
+  // can height by gap
+  const dy=52-13.5*S.gap;$('canG').setAttribute('transform',`translate(0,${dy})`);
+  // burner / lid easing
+  const tx=S.onBal?130:330, ty=S.onBal?-22:0;
+  S.bx+=(tx-S.bx)*.18;S.by+=(ty-S.by)*.18;
+  $('burner').setAttribute('transform',`translate(${S.bx},${S.by})`);
+  const lx=S.lidOn?S.bx:480, ly=S.lidOn?(314+S.by):358;
+  S.lx+=(lx-S.lx)*.2;S.ly+=(ly-S.ly)*.2;
+  $('lid').setAttribute('transform',`translate(${S.lx},${S.ly})`);
+  $('burnerLbl').setAttribute('x',S.bx);$('burnerLbl').textContent='spirit burner';
+  const lvl=Math.max(0,Math.min(14,S.fm/9*10));$('fuelLvl').setAttribute('y',358-lvl);$('fuelLvl').setAttribute('height',lvl);
+  $('flame').style.display=S.lit?'':'none';
+  flick+=1;
+  if(S.lit){const sy=1+.12*Math.sin(flick*.5)+.05*Math.sin(flick*1.3);const sx=1+.08*Math.cos(flick*.7);$('flame').setAttribute('transform',`translate(0,304) scale(${sx},${sy})`)}
+  $('screens').style.display=S.screens?'':'none';
+  // stirrer wobble
+  $('stir').setAttribute('transform',S.stir&&S.probe?`rotate(${Math.sin(flick*.25)*4} 352 128) translate(${Math.sin(flick*.25)*3},0)`:'');
+  // balance
+  $('balText').textContent=(S.onBal&&Math.abs(S.bx-130)<6)?fmt(balanceMass(),2):'000.00';
+  // pouring cylinder
+  const pouring=S.pouring>0&&S.pouring<1;$('cyl').style.display=pouring?'':'none';
+  // loss arrows
+  const L=$('losses');
+  if(S.lit&&S.poured){L.style.display='';const f=1-S.eff-(S.screens?0:0);
+    let h='';for(let i=0;i<4;i++){const ph=((flick*0.04+i/4)%1),a=1-ph;const dir=i%2?1:-1;const x0=330+dir*30,y0=290-i*6;
+      h+=`<line x1="${x0}" y1="${y0}" x2="${x0+dir*(20+ph*40)}" y2="${y0-ph*14}" opacity="${a*Math.min(1,f*1.6)}" marker-end=""/>`}
+    L.innerHTML=h}else{L.style.display='none'}
+  $('clock').textContent=S.everLit?('Time since lighting: '+fmt(S.t,0)+' s'):'';
+  $('btnLid').textContent=S.lit?'Snuff flame (lid on)':(S.lidOn?'Take lid off':'Put lid on');
+  $('btnMove').textContent=S.onBal?'Move burner under calorimeter':'Move burner to balance';
+  updateUI();
+}
+function updateUI(){
+  const r=S.rec,steps=[
+   ['Fill the calorimeter with a known amount of water',S.poured],
+   ['Add the thermometer and stirrer',S.probe],
+   ['Weigh the burner, lid and fuel: record the start mass',r.m0!=null],
+   ['Place the spirit burner under the calorimeter',S.everLit||!S.onBal],
+   ['Record the starting temperature',r.t0!=null],
+   ['Take the lid off and light the wick',S.everLit],
+   ['Stir as the water warms by 15 to 20 °C, then snuff the flame with the lid',S.everLit&&!S.lit],
+   ['Record the end temperature',r.t1!=null],
+   ['Re-weigh the burner, lid and fuel: record the end mass',r.m1!=null],
+   ['Calculate the enthalpy of combustion',window._calcDone||false]];
+  let cur=steps.findIndex(s=>!s[1]);const el=$('steps');
+  el.innerHTML=steps.map((s,i)=>`<li class="${s[1]?'done':(i===cur?'now':'')}">${s[0]}</li>`).join('');
+  const caps=['The calorimeter must be filled with a known amount of water. Choose a volume, then press <b>Pour water</b>. (The water can be weighed, or its volume found with a measuring cylinder.)',
+   'A stirrer will be needed to mix the warm and cold water evenly, and the temperature must be measured. Add the thermometer and stirrer.',
+   'The liquid fuel is in a spirit burner with a lid. Find the starting mass of the burner, lid and fuel: the burner is on the balance, so press <b>Record start mass</b>.',
+   'Place the spirit burner under the can of water. It is a good idea to use screens to stop draughts.',
+   'Record the starting temperature.',
+   'Take the lid off, then light the wick.',
+   S.lit?`Stir carefully as the water warms up. Aim for a temperature increase of 15 °C to 20 °C (now +${fmt(Math.max(0,reading()-r.t0),1)} °C), then snuff the flame out with the lid.`:'',
+   'Record the temperature now.',
+   'Find the mass of fuel burned by re-weighing the burner, lid and fuel together: move the burner back to the balance, then record the new mass.',
+   'Now calculate the enthalpy of combustion below.'];
+  let c=cur<0?9:cur;
+  if(c===5&&S.lit)c=6; if(c===6&&!S.lit&&!S.everLit)c=5;
+  if(S.boil)$('caption').innerHTML='<b>The water is boiling.</b> Stop: snuff the flame out. Aim for a rise of 15 °C to 20 °C next time.';
+  else $('caption').innerHTML=caps[c]||'';
+  if(S.lit&&!S.stir&&S.probe)$('caption').innerHTML+=' <span class="bad">The reading is uneven because the water is not being stirred.</span>';
+  ['rec_m0','rec_t0','rec_t1','rec_m1'].forEach(id=>{ });
+  $('btnPour').disabled=S.poured||S.pouring>0;
+  const rows=[['Mass of water heated (g)',r.t0!=null?fmt(r.mw,0):''],['Mass of burner at the start (g)',r.m0!=null?fmt(r.m0,2):''],['Mass of burner at the end (g)',r.m1!=null?fmt(r.m1,2):''],
+   ['Mass of fuel burned (g)',window._fb||''],['Start temperature (°C)',r.t0!=null?fmt(r.t0,1):''],['End temperature (°C)',r.t1!=null?fmt(r.t1,1):''],['Change in temperature (K)',window._dt||'']];
+  $('tbl').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td class="v">${x[1]}</td></tr>`).join('');
+  const ready=r.m0!=null&&r.m1!=null&&r.t0!=null&&r.t1!=null;
+  if(ready&&!S.calcOn){S.calcOn=true;$('calcBox').style.display='';$('calcLocked').style.display='none';buildCalc()}
+  drawGraph();
+}
+function drawGraph(){
+  const cv=$('graph'),g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+  const pad={l:48,r:12,t:12,b:34},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  const sr=S.series,tmax=Math.max(60,sr.length?sr[sr.length-1][0]:0);
+  const tmin=Math.floor(S.T0-2),tmaxT=Math.ceil(Math.max(S.T0+25,sr.reduce((m,p)=>Math.max(m,p[1]),0)+3)/5)*5;
+  const X=t=>pad.l+t/tmax*pw,Y=v=>pad.t+ph-(v-tmin)/(tmaxT-tmin)*ph;
+  g.strokeStyle='#C9D6DA';g.lineWidth=1;g.fillStyle='#56666F';g.font='11px Arial';
+  g.textAlign='right';for(let v=Math.ceil(tmin/5)*5;v<=tmaxT;v+=5){g.beginPath();g.moveTo(pad.l,Y(v));g.lineTo(W-pad.r,Y(v));g.stroke();g.fillText(v,pad.l-5,Y(v)+4)}
+  g.textAlign='center';const ts=tmax>300?100:tmax>120?30:20;for(let t=0;t<=tmax;t+=ts){g.fillText(t,X(t),H-pad.b+14)}
+  g.strokeStyle='#333';g.beginPath();g.moveTo(pad.l,pad.t);g.lineTo(pad.l,H-pad.b);g.lineTo(W-pad.r,H-pad.b);g.stroke();
+  g.fillStyle='#1B2A3A';g.font='12px Arial';g.fillText('Time / s',pad.l+pw/2,H-4);
+  g.save();g.translate(12,pad.t+ph/2);g.rotate(-Math.PI/2);g.fillText('Temperature / °C',0,0);g.restore();
+  if(sr.length){g.strokeStyle='#0B3C8F';g.lineWidth=2;g.beginPath();sr.forEach((p,i)=>{i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))});g.stroke()}
+}
+// ---------- calculation ----------
+function sig(x,n){if(x===0)return '0';return String(+(+x).toPrecision(n))}
+function buildCalc(){
+  window._calcDone=false;window._fb='';window._dt='';
+  const box=$('calcRows');box.innerHTML='';
+  if(!S.rec||S.rec.m0==null||S.rec.m1==null||S.rec.t0==null||S.rec.t1==null)return;
+  const r=S.rec,F=FUELS[S.fuel],fb=+(r.m0-r.m1).toFixed(2),dT=r.t1-r.t0,q=r.mw*C_W*dT,mr=F.mr,n=fb/mr,dH=-(q/1000)/n;
+  S.calc={fb,dT,q,mr,n,dH};
+  const rows=[
+   {id:'fb',lab:'Mass of fuel burned = start mass − end mass (g)',ans:fb,tol:.006,abs:true,show:fmt(fb,2),after:()=>{window._fb=fmt(fb,2)}},
+   {id:'dt',lab:'Change in temperature, ΔT = end − start (K)',ans:dT,tol:.06,abs:true,show:fmt(dT,1),after:()=>{window._dt=fmt(dT,1)}},
+   {id:'q',lab:`Heat gained by the water, <i>q</i> = ${fmt(r.mw,0)} × 4.2 × ${fmt(dT,1)} (J)`,ans:q,tol:.015,show:sig(q,3)},
+   {id:'mr',lab:`<i>M</i><sub>r</sub> of ${F.name}, ${F.formula} = ${F.mrWork}`,ans:mr,tol:.6,abs:true,show:String(mr)},
+   {id:'n',lab:'Moles of fuel burned = mass ÷ <i>M</i><sub>r</sub> (mol)',ans:n,tol:.02,show:sig(n,3)},
+   {id:'dh',lab:'Enthalpy of combustion = −(<i>q</i> in kJ) ÷ moles (kJ mol⁻¹)',ans:dH,tol:.02,show:fmt(dH,0),final:true}];
+  rows.forEach(rw=>{
+    const l=document.createElement('div');l.innerHTML=rw.lab;
+    const inp=document.createElement('input');inp.type='text';inp.size=10;inp.id='in_'+rw.id;inp.setAttribute('aria-label',rw.lab.replace(/<[^>]+>/g,''));
+    const b=document.createElement('button');b.textContent='Check';
+    const s=document.createElement('button');s.textContent='Show answer';
+    const f=document.createElement('div');f.className='fb';f.id='fb_'+rw.id;
+    const done=()=>{inp.style.borderColor='#1E7B34';f.innerHTML='<span class="ok">✔ '+rw.show+(rw.final?' kJ mol⁻¹':'')+'</span>';if(rw.after)rw.after();updateUI();if(rw.final)finish()};
+    b.onclick=()=>{const v=parseFloat(inp.value.replace(/[−–]/g,'-'));
+      if(isNaN(v)){f.innerHTML='<span class="bad">Type a number first.</span>';return}
+      if(rw.final&&v>0&&Math.abs(Math.abs(v)-Math.abs(rw.ans))<=Math.abs(rw.ans)*rw.tol){f.innerHTML='<span class="bad">The size is right, but the fuel gives out energy, so the sign must be negative (exothermic).</span>';return}
+      const ok=rw.abs?Math.abs(v-rw.ans)<=rw.tol:Math.abs(v-rw.ans)<=Math.abs(rw.ans)*rw.tol;
+      if(ok){inp.value=rw.show;done()}else f.innerHTML='<span class="bad">Not quite. Check your working, or press Show answer.</span>'};
+    s.onclick=()=>{inp.value=rw.show;done()};
+    box.append(l,inp,b,s,f);
+  });
+}
+function finish(){
+  const c=S.calc,F=FUELS[S.fuel];window._calcDone=true;
+  $('compare').style.display='';
+  const diff=Math.abs(c.dH-F.dH)/Math.abs(F.dH)*100;
+  $('cmpText').innerHTML=`Your experimental value: <b>${fmt(c.dH,0)} kJ mol⁻¹</b>. Accepted value of Δ<sub>c</sub>H for ${F.name}: <b>${F.dH} kJ mol⁻¹</b>. Your value is <b>${fmt(diff,0)}%</b> smaller in size than the accepted value.`;
+  const mx=Math.max(Math.abs(c.dH),Math.abs(F.dH));
+  $('cmpBars').innerHTML=`<div class="bar" style="width:${Math.abs(c.dH)/mx*100}%;background:#003088">Experiment: ${fmt(c.dH,0)}</div><div class="bar" style="width:${Math.abs(F.dH)/mx*100}%;background:#7a8a92">Accepted: ${F.dH}</div>`;
+  if(!$('reasons').children.length){
+    const R=[['Heat is lost from the flame and the calorimeter to the surroundings',1],['The fuel does not burn completely (soot, carbon monoxide)',1],['Some energy heats the calorimeter, thermometer and stirrer as well as the water',1],['Some fuel evaporates from the burner without burning',1],['The experiment is not done under standard conditions',1],['The relative molecular mass of the fuel is wrong',0],['The reaction is endothermic, so the value is too small',0],['The thermometer measures the temperature of the fuel',0]];
+    $('reasons').innerHTML=R.map((x,i)=>`<label><input type="checkbox" data-c="${x[1]}"> ${x[0]}</label>`).join('')}
+  $('compare').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('btnReasons').onclick=()=>{
+  const cbs=[...document.querySelectorAll('#reasons input')];let right=0,wrong=0,miss=0;
+  cbs.forEach(c=>{const should=c.dataset.c==='1';if(c.checked&&should)right++;else if(c.checked&&!should)wrong++;else if(!c.checked&&should)miss++;c.parentElement.style.color=c.checked?(should?'#1E7B34':'#9C0006'):''});
+  let m=`${right} correct`;if(wrong)m+=`, ${wrong} not a reason (marked red)`;if(miss)m+=`, ${miss} reason${miss>1?'s':''} still to find`;
+  $('reasonFb').innerHTML=(wrong===0&&miss===0?'<span class="ok">All correct. </span>':'')+m+'.';
+  const c=S.calc,F=FUELS[S.fuel],rel=Math.abs(F.dH)*c.n*1000,gain=c.q;
+  $('energy').style.display='';
+  $('energyBars').innerHTML=`<div class="bar" style="width:100%;background:#7a8a92">Energy released by the burning fuel: ${fmt(rel/1000,1)} kJ</div><div class="bar" style="width:${Math.min(100,gain/rel*100)}%;background:#003088">Gained by the water: ${fmt(gain/1000,1)} kJ (${fmt(gain/rel*100,0)}%)</div><div class="bar" style="width:${Math.max(4,100-gain/rel*100)}%;background:#c45a1a">Lost: ${fmt((rel-gain)/1000,1)} kJ</div>`;
+  $('energyNote').textContent='Energy released is worked out from the accepted value and the mass of fuel you burned. Try again with the draught screens on and a smaller gap, and compare how much more energy the water gains.';
+};
+// ---------- main loop ----------
+function frame(now){
+  const dtReal=Math.min(.1,(now-last)/1000);last=now;
+  if(!paused){let sim=dtReal*speed;while(sim>1e-6){const d=Math.min(.1,sim);step(d);sim-=d}}
+  render();requestAnimationFrame(frame);
+}
+newRun('methanol');requestAnimationFrame(frame);
+window.__sim={get S(){return S},step,speedSet:v=>{speed=v}};
+</script></body></html>

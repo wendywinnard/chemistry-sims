@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enthalpy of displacement: metals and copper sulfate</title>
+<style>
+:root{--navy:#003088;--ink:#1B2A3A;--mute:#56666F;--line:#C9D6DA;--soft:#E6ECF7;--red:#C00000;--green:#1E7B34}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(90deg,#003088,#1F4DAA);color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.92}
+main{max-width:1180px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--navy)}
+#caption{border:1px solid var(--navy);border-radius:6px;background:#F5F8FD;padding:9px 12px;font-size:15px;min-height:52px;margin-top:8px}
+#warn{color:#9C0006;font-weight:bold;font-size:13px;min-height:18px;margin-top:4px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;font-size:13px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff}button.primary:hover{background:#00246A}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.row label{font-size:13px}
+select,input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+table.data{border-collapse:collapse;width:100%;font-size:13px}
+table.data td,table.data th{border:1px solid #333;padding:3px 6px}
+table.data th{background:#f1f6f7;text-align:center}
+table.data td.v{text-align:center;color:var(--red);font-weight:bold}
+ol.steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li.done{color:var(--green)}ol.steps li.done::marker{content:"\2713  "}
+ol.steps li.now{font-weight:bold;color:var(--navy)}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;touch-action:none}
+.calc{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center;font-size:14px}
+.calc .fb{grid-column:1/-1;font-size:13px;margin:-2px 0 4px}
+.ok{color:var(--green)}.bad{color:#9C0006}
+.bars .bar{height:22px;border-radius:4px;color:#fff;font-size:12px;line-height:22px;padding:0 8px;margin:4px 0;white-space:nowrap;overflow:hidden}
+.wide{grid-column:1/-1}.small{font-size:12px;color:var(--mute)}
+.reasons label{display:block;font-size:14px;margin:4px 0}
+.eq{font-size:14px;margin:4px 0 8px}
+</style></head><body>
+<header><h1>Enthalpy of displacement: metal powder and copper sulfate solution</h1><p>Choose a metal, measure the temperature change, find it from the graph by extrapolation, then calculate the enthalpy change for the reaction.</p></header>
+<main>
+<section class="card">
+<h2>Laboratory bench</h2>
+<svg id="svg" viewBox="0 0 660 400" width="100%" role="img" aria-label="Polystyrene cup in a glass beaker with thermometer and stirrer">
+ <defs>
+  <clipPath id="cupClip"><path d="M268 190 L392 190 L370 350 L290 350 Z"/></clipPath>
+ </defs>
+ <rect width="660" height="400" fill="#fff"/>
+ <text id="titleTxt" x="30" y="40" font-size="15" fill="#C00000">zinc + copper(II) sulfate</text>
+ <text id="tempBig" x="30" y="86" font-size="40" fill="#C00000"></text>
+ <g><rect x="500" y="24" width="120" height="44" rx="6" fill="#222"/><text id="clock" x="560" y="56" font-size="26" text-anchor="middle" fill="#9fe870" font-family="'Courier New',monospace">00:00</text><text x="560" y="82" font-size="10" text-anchor="middle" fill="#666">stopwatch</text></g>
+ <rect x="22" y="358" width="616" height="8" fill="#555"/>
+ <!-- glass beaker -->
+ <path d="M246 156 L246 354 Q246 358 250 358 L410 358 Q414 358 414 354 L414 156" fill="rgba(190,222,240,.18)" stroke="#8fb4c8" stroke-width="2.5"/>
+ <!-- cup -->
+ <path d="M268 190 L392 190 L370 350 L290 350 Z" fill="#fbfbfb" stroke="#bbb" stroke-width="2"/>
+ <g clip-path="url(#cupClip)">
+  <rect id="soln" x="260" y="250" width="140" height="100" fill="rgba(40,140,220,.5)"/>
+  <rect id="zn" x="260" y="344" width="140" height="6" fill="#8f9396" opacity="0"/>
+  <rect id="cu" x="260" y="338" width="140" height="6" fill="#b4623a" opacity="0"/>
+ </g>
+ <!-- labels -->
+ <g font-size="10" fill="#222">
+  <text x="236" y="176" text-anchor="end">glass beaker</text><line x1="240" y1="173" x2="248" y2="173" stroke="#333"/>
+  <text x="236" y="262" text-anchor="end">expanded polystyrene cup</text><line x1="240" y1="259" x2="290" y2="259" stroke="#333"/>
+  <text x="236" y="320" text-anchor="end">copper sulfate solution</text><line x1="240" y1="317" x2="298" y2="317" stroke="#333"/>
+ </g>
+ <!-- lid + probes -->
+ <g id="lidG">
+  <rect x="262" y="184" width="136" height="6" rx="2" fill="#f4f4f4" stroke="#777"/>
+  <g id="probes" style="opacity:0">
+   <rect x="326" y="108" width="8" height="232" rx="4" fill="#f4f4f4" stroke="#888"/>
+   <rect id="merc" x="328.5" y="300" width="3" height="38" fill="#d11"/>
+   <circle cx="330" cy="338" r="4.4" fill="#d11"/>
+   <g id="stir"><line x1="346" y1="130" x2="346" y2="332" stroke="#8a5a2b" stroke-width="3"/><circle cx="346" cy="128" r="5" fill="#8a5a2b"/><ellipse cx="330" cy="334" rx="16" ry="4.5" fill="none" stroke="#8a5a2b" stroke-width="3"/><line x1="330" y1="334" x2="346" y2="334" stroke="none"/></g>
+  </g>
+  <g font-size="10" fill="#222" id="lidLabels" style="opacity:0"><text x="430" y="150">stirrer</text><line x1="351" y1="147" x2="426" y2="147" stroke="#333"/>
+  <text x="430" y="184">plastic lid</text><line x1="400" y1="187" x2="426" y2="181" stroke="#333"/>
+  <text x="250" y="130" text-anchor="end">thermometer</text><line x1="254" y1="127" x2="326" y2="127" stroke="#333"/></g>
+ </g>
+ <g id="pour" style="display:none"></g>
+ <g id="boat" style="display:none"><path d="M-30 0 L30 0 L22 12 L-22 12 Z" fill="#ddd" stroke="#777"/><ellipse id="boatM" cx="0" cy="-2" rx="22" ry="5" fill="#8f9396"/></g>
+</svg>
+<div id="caption"></div><div id="warn"></div>
+<div class="row"><span class="small">Simulation speed:</span>
+ <button data-sp="1">&times;1</button><button data-sp="5">&times;5</button><button data-sp="20">&times;20</button><button id="pauseBtn">Pause</button></div>
+</section>
+
+<section style="display:grid;gap:12px;align-content:start">
+ <div class="card"><h2>Controls</h2>
+  <div class="eq" id="eq">Zn(s) + CuSO<sub>4</sub>(aq) &rarr; ZnSO<sub>4</sub>(aq) + Cu(s)</div>
+  <div class="row"><label for="metal">Metal powder:</label><select id="metal"><option value="Mg">Magnesium</option><option value="Zn" selected>Zinc</option><option value="Fe">Iron</option><option value="Sn">Tin</option></select> <span class="small">(in excess)</span></div>
+  <div class="row"><label>Concentration of CuSO<sub>4</sub>: <b id="concV">0.5</b> mol dm<sup>&minus;3</sup>
+    <input type="range" id="conc" min="0.1" max="1" step="0.1" value="0.5" style="width:110px"></label></div>
+  <div class="small" id="concNote" style="margin:-4px 0 6px"></div>
+  <div class="row"><label for="vol">Volume:</label><select id="vol"><option>25</option><option selected>50</option><option>75</option><option>100</option></select> cm&sup3;
+    <button id="btnMeasure" class="primary">Measure into cup</button></div>
+  <div class="row"><button id="btnFit">Fit lid, thermometer and stirrer</button><button id="btnStart">Start stopwatch</button>
+    <label><input type="checkbox" id="chkStir"> Stir</label></div>
+  <div class="row"><button id="btnZinc" class="primary">Add zinc powder (excess)</button><button id="btnNew">Start again</button></div>
+ </div>
+ <div class="card"><h2>Method</h2><ol class="steps" id="steps"></ol></div>
+ <div class="card"><h2>Results table</h2><table class="data"><thead><tr><th>Time / s</th><th>Temperature / &deg;C</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</section>
+
+<section class="card wide"><h2>Graph and extrapolation</h2>
+ <canvas id="graph" width="1000" height="360" aria-label="Temperature against time"></canvas>
+ <div class="row"><button id="btnLines" class="primary">Add my lines of best fit</button><button id="btnAuto">Show me best-fit lines</button><button id="btnUse" class="primary">Use my lines</button>
+  <span id="dtRead" class="small"></span></div>
+ <div id="lineFb" style="font-size:14px"></div>
+ <p class="small" id="gHint">Each line is extended back to the moment the metal was added: the gap between the two lines at that time is the temperature change, corrected for heat lost while the reaction happened.</p>
+</section>
+
+<section class="card wide"><h2>Calculation</h2><div id="calcLocked" class="small">Add the metal, finish the readings and use your lines of best fit to unlock the calculation.</div>
+ <div id="calcBox" style="display:none">
+  <p class="small">The metal powder is in excess, so all of the copper sulfate reacts. Use the moles of copper sulfate. Use <i>q</i> = <i>m</i> &times; <i>c</i> &times; &Delta;<i>T</i> with <i>c</i> = 4.2 J g<sup>&minus;1</sup> K<sup>&minus;1</sup> and 1 cm&sup3; of solution = 1 g.</p>
+  <p id="dtLine" style="font-size:14px"></p>
+  <div class="calc" id="calcRows"></div>
+  <div id="compare" style="display:none">
+   <h2 style="margin-top:14px">Compare with the accepted value</h2>
+   <div id="cmpText"></div><div class="bars" id="cmpBars"></div>
+   <p style="margin:10px 0 4px"><b>Why might your value differ from the accepted value?</b> Tick every reason that applies.</p>
+   <div class="reasons" id="reasons"></div>
+   <div class="row"><button id="btnReasons" class="primary">Check my reasons</button></div><div id="reasonFb" style="font-size:14px"></div>
+   <h2 style="margin-top:14px">Your runs</h2>
+   <table class="data"><thead><tr><th>Run</th><th>Metal</th><th>Concentration / mol dm&minus;3</th><th>Volume / cm&sup3;</th><th>&Delta;T / K</th><th>&Delta;H / kJ mol&minus;1</th></tr></thead><tbody id="runs"></tbody></table>
+   <p class="small">Press Start again and try a different metal, concentration or volume. Which changes &Delta;T? Which changes &Delta;H? Put the metals in order of &Delta;T and compare with the reactivity series.</p>
+   <p class="small">Safety (real practical): powdered magnesium, zinc and iron are highly flammable, so keep them away from flames.</p>
+  </div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), C_W=4.2, CAP=11 /* J/K: cup, probes, metal */, KLOSS=0.0008;
+/* dh: accepted enthalpy change, kJ per mol, from standard enthalpies of formation of the aqueous ions (approximate, data books differ slightly).
+   kS / kU: rate constant (per s) at 0.5 mol dm-3 when stirred / not stirred. dur: seconds recorded after adding the metal.
+   maxC: highest concentration offered (magnesium is limited so the solution does not boil). */
+const METALS={
+ Mg:{name:'magnesium',Name:'Magnesium',sym:'Mg',salt:'MgSO<sub>4</sub>',dh:-532,kS:0.10,kU:0.025,dur:330,maxC:0.5,col:'#c4c7ca',prod:[225,238,245],pa:0.08},
+ Zn:{name:'zinc',Name:'Zinc',sym:'Zn',salt:'ZnSO<sub>4</sub>',dh:-217,kS:0.045,kU:0.011,dur:330,maxC:1.0,col:'#8f9396',prod:[225,238,245],pa:0.08},
+ Fe:{name:'iron',Name:'Iron',sym:'Fe',salt:'FeSO<sub>4</sub>',dh:-154,kS:0.025,kU:0.006,dur:360,maxC:1.0,col:'#4b4e52',prod:[170,205,140],pa:0.35},
+ Sn:{name:'tin',Name:'Tin',sym:'Sn',salt:'SnSO<sub>4</sub>',dh:-74,kS:0.012,kU:0.003,dur:540,maxC:1.0,col:'#a9adb1',prod:[225,238,245],pa:0.08}};
+let M=METALS.Zn;
+function applyMetal(){
+  M=METALS[$('metal').value];
+  $('eq').innerHTML=`${M.sym}(s) + CuSO<sub>4</sub>(aq) &rarr; ${M.salt}(aq) + Cu(s)`;
+  $('titleTxt').textContent=M.name+' + copper(II) sulfate';
+  $('btnZinc').textContent='Add '+M.name+' powder (excess)';
+  $('zn').setAttribute('fill',M.col);$('boatM').setAttribute('fill',M.col);
+  const c=$('conc');c.max=M.maxC;if(+c.value>M.maxC)c.value=M.maxC;$('concV').textContent=(+c.value).toFixed(1);
+  $('concNote').textContent=M.maxC<1?'Limited to '+M.maxC.toFixed(1)+' mol dm\u207B\u00B3 for magnesium, so the solution does not boil.':'';
+}
+
+let S, speed=5, paused=false, last=performance.now(), runs=[], flick=0;
+const rnd=(a,b)=>a+Math.random()*(b-a), fmt=(x,d)=>(+x).toFixed(d);
+function sig(x,n){return x===0?'0':String(+(+x).toPrecision(n))}
+function newRun(){
+  S={conc:+$('conc').value,vol:+$('vol').value,measured:false,fitted:false,running:false,t:0,Tamb:rnd(19,23),T:0,stir:$('chkStir').checked,
+     added:false,tAdd:null,n0:0,nRem:0,readings:[],nextRec:0,zAnim:0,done:false,lines:null,drag:null,locked:null,lidX:540,lidY:340,calcBuilt:false,logged:false};
+  S.T=S.Tamb;$('conc').disabled=false;$('vol').disabled=false;$('metal').disabled=false;applyMetal();
+  $('calcBox').style.display='none';$('calcLocked').style.display='';$('compare').style.display='none';$('lineFb').textContent='';$('dtRead').textContent='';warn('');
+  $('reasons').innerHTML='';$('reasonFb').textContent='';
+}
+function warn(m){$('warn').textContent=m}
+// ---------- actions ----------
+$('metal').onchange=applyMetal;
+$('conc').oninput=e=>{$('concV').textContent=(+e.target.value).toFixed(1)};
+$('btnMeasure').onclick=()=>{ if(S.measured)return warn('The solution is already in the cup. Press Start again to change it.');
+  S.conc=+$('conc').value;S.vol=+$('vol').value;S.n0=S.nRem=S.conc*S.vol/1000;S.measured=true;$('conc').disabled=true;$('vol').disabled=true;$('metal').disabled=true;warn('');};
+$('btnFit').onclick=()=>{ if(!S.measured)return warn('Measure the copper sulfate solution into the cup first.'); S.fitted=true;warn('');};
+$('btnStart').onclick=()=>{ if(!S.fitted)return warn('Fit the lid, thermometer and stirrer first.'); if(S.running||S.done)return; S.running=true;warn('');};
+$('chkStir').onchange=e=>{S.stir=e.target.checked};
+$('btnZinc').onclick=()=>{
+  if(!S.running)return warn('Start the stopwatch and record the temperature for 3 minutes before adding the metal.');
+  if(S.added)return;
+  if(S.t<150)return warn('Wait. You need several steady readings first: add the metal at 3 minutes (180 s).');
+  S.added=true;S.tAdd=S.t;S.zAnim=0.001;warn('');};
+$('btnNew').onclick=()=>newRun();
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause'};
+// ---------- physics ----------
+function step(dt){
+  if(!S.running)return;
+  S.t+=dt;
+  if(!S.added&&S.t>=165&&speed>1){speed=1}
+  // losses to room
+  S.T-=KLOSS*(S.T-S.Tamb)*dt;
+  if(S.added&&S.nRem>1e-9){
+    const k=(S.stir?M.kS:M.kU)*Math.sqrt(S.conc/0.5);
+    const dn=S.nRem*(1-Math.exp(-k*dt));S.nRem-=dn;
+    S.T+=dn*(-M.dh)*1000/(S.vol*C_W+CAP);
+  }
+  while(S.t>=S.nextRec&&!S.done){
+    const noise=(S.added&&!S.stir)?rnd(-.4,.4):rnd(-.05,.05);
+    S.readings.push([S.nextRec,+(Math.round((S.T+noise)*10)/10).toFixed(1)]);S.nextRec+=30;
+  }
+  if(S.added&&S.t>=S.tAdd+M.dur){S.done=true;S.running=false}
+}
+// ---------- regression ----------
+function lin(pts){const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0);
+  const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-m*sx)/n;return {m,b}}
+function bestFit(){
+  const R=S.readings,pre=R.filter(p=>p[0]<S.tAdd-1),post=R.filter(p=>p[0]>S.tAdd);
+  let pk=post.reduce((a,p,i)=>p[1]>post[a][1]?i:a,0);
+  let cool=post.slice(Math.min(post.length-4,pk+2));if(cool.length<3)cool=post.slice(-4);
+  const l1=lin(pre),l2=lin(cool);
+  return {a:{x1:pre[0][0],y1:l1.m*pre[0][0]+l1.b,x2:pre[pre.length-1][0],y2:l1.m*pre[pre.length-1][0]+l1.b},
+          b:{x1:cool[0][0],y1:l2.m*cool[0][0]+l2.b,x2:cool[cool.length-1][0],y2:l2.m*cool[cool.length-1][0]+l2.b}};
+}
+function yAt(L,t){return L.y1+(L.y2-L.y1)/(L.x2-L.x1)*(t-L.x1)}
+function dTfrom(lines){return yAt(lines.b,S.tAdd)-yAt(lines.a,S.tAdd)}
+$('btnLines').onclick=()=>{ if(!S.done)return warn('Finish the experiment first: keep stirring until the readings stop.');
+  const R=S.readings,pre=R.filter(p=>p[0]<S.tAdd-1),post=R.filter(p=>p[0]>S.tAdd),pk=post.reduce((a,p,i)=>p[1]>post[a][1]?i:a,0),cool=post.slice(pk+1);
+  S.lines={a:{x1:pre[0][0],y1:pre[0][1]+0.8,x2:pre[pre.length-1][0],y2:pre[pre.length-1][1]+0.8},b:{x1:cool[0][0],y1:cool[0][1]+1.2,x2:cool[cool.length-1][0],y2:cool[cool.length-1][1]+1.2}};warn('');};
+$('btnAuto').onclick=()=>{ if(!S.done)return warn('Finish the experiment first.'); S.lines=bestFit();warn('');};
+$('btnUse').onclick=()=>{
+  if(!S.lines)return warn('Add your lines of best fit first.');
+  const d=dTfrom(S.lines),ref=dTfrom(bestFit());S.locked=Math.round(d*10)/10;
+  const diff=Math.abs(d-ref);
+  $('lineFb').innerHTML=diff<=Math.max(0.6,ref*0.05)?`<span class="ok">✔ Good fit. Your extrapolated temperature change is ${fmt(S.locked,1)} K (best fit gives ${fmt(ref,1)} K).</span>`:`<span class="bad">Your temperature change is ${fmt(S.locked,1)} K but the best fit gives about ${fmt(ref,1)} K. Check that each line passes through its points, or press Show me best-fit lines. You can still continue with your value.</span>`;
+  buildCalc();warn('');};
+// ---------- drawing ----------
+function render(){
+  flick++;
+  const lvl=Math.min(150,S.vol/150*140)*(S.measured?1:0);
+  $('soln').setAttribute('y',350-lvl);$('soln').setAttribute('height',lvl+1);
+  const f=S.n0>0?S.nRem/S.n0:1, al0=S.measured?(0.08+Math.min(.8,.25+S.conc*.55)*f):0, al=S.measured?Math.max(al0,M.pa*(1-f)):0;
+  const bl=[40,140,220],cr=bl.map((v,i)=>Math.round(v*f+M.prod[i]*(1-f)));
+  $('soln').setAttribute('fill',`rgba(${cr[0]},${cr[1]},${cr[2]},${al})`);
+  const zn=S.added?1:0;$('zn').setAttribute('opacity',zn*(S.zAnim>=0.6||S.zAnim===0?0.9:0));
+  const cuH=S.n0>0?(1-f)*18:0;$('cu').setAttribute('y',344-cuH);$('cu').setAttribute('height',cuH+0.1);$('cu').setAttribute('opacity',S.added?1:0);
+  // lid and probes
+  let tx=S.fitted?0:S.lidX-330, ty=S.fitted?0:S.lidY-187;
+  let lift=0;if(S.zAnim>0&&S.zAnim<1){S.zAnim=Math.min(1,S.zAnim+0.012*Math.max(1,speed/5));lift=Math.sin(Math.PI*S.zAnim)*46}
+  if(S.zAnim>=1)S.zAnim=1;
+  $('lidG').setAttribute('transform',`translate(${tx},${ty-lift})`);
+  $('probes').style.opacity=S.fitted?1:0;$('lidLabels').style.opacity=S.fitted?1:0;
+  $('stir').setAttribute('transform',S.stir&&S.fitted&&S.running?`translate(0,${Math.sin(flick*.25)*9-9})`:'');
+  const Tr=S.running||S.readings.length||S.done?S.T:S.T;
+  const mh=Math.max(2,Math.min(228,(Tr-10)/90*220));$('merc').setAttribute('y',338-mh);$('merc').setAttribute('height',mh);
+  $('tempBig').textContent=S.fitted?(fmt(S.T,1)+' °C'):'';
+  const m=Math.floor(S.t/60),s=Math.floor(S.t%60);$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  // pouring
+  const P=$('pour'),B=$('boat');
+  if(S.zAnim>0&&S.zAnim<1){B.style.display='';P.style.display='';
+    const z=S.zAnim;B.setAttribute('transform',`translate(${250+Math.min(1,z*3)*60},${120-0}) rotate(${Math.min(1,z*3)*38})`);
+    let h='';for(let i=0;i<22;i++){const ph=(z*1.6-i*0.03);if(ph<0||ph>1)continue;const rx=((i*37)%17)-8;h+=`<circle cx="${318+rx*0.8}" cy="${150+ph*170}" r="2.2" fill="${M.col}"/>`}
+    P.innerHTML=h}else{B.style.display='none';P.style.display='none'}
+  updateUI();
+}
+function updateUI(){
+  const R=S.readings,steps=[['Measure the copper sulfate solution into the polystyrene cup',S.measured],['Fit the lid, thermometer and stirrer',S.fitted],['Start the stopwatch, stir, and record the temperature every 30 s',S.running||S.done],
+   [`At 3 minutes (180 s) add all the ${M.name} powder and keep stirring`,S.added],['Keep recording until the readings are complete',S.done],['Add lines of best fit and extend them back to the time the metal was added',S.locked!=null],['Calculate the enthalpy change',!!S.logged]];
+  const cur=steps.findIndex(s=>!s[1]);
+  $('steps').innerHTML=steps.map((s,i)=>`<li class="${s[1]?'done':(i===cur?'now':'')}">${s[0]}</li>`).join('');
+  const caps=['Choose the metal, the concentration and the volume of copper sulfate solution, then measure it into the expanded polystyrene cup. The cup sits in a glass beaker to keep it stable.',
+   'Put the plastic lid on the cup. It holds the thermometer and stirrer, and it reduces heat loss.',
+   'Start the stopwatch. Stir gently. A temperature reading is recorded every 30 seconds.',
+   S.t>=180?`<b>It is 3 minutes.</b> Add all the ${M.name} powder now, and keep stirring.`:`Keep stirring and recording. At 3 minutes (180 s) add all of the ${M.name} powder. The ${M.name} is in excess.`,
+   'Keep stirring. The temperature rises quickly, then slowly falls as the solution loses heat to the surroundings.',
+   S.lines?'Drag the handles until each line passes through its points, then press <b>Use my lines</b>.':'The readings are complete. Add a line of best fit through the points before the metal was added, and one through the cooling points. Extend both lines back to the time the metal was added.',
+   'Now calculate the enthalpy change using the temperature change from your graph.'];
+  let c=cur<0?6:cur;if(c===5&&S.locked!=null)c=6;if(S.done&&S.locked!=null)c=6;if(c===4&&S.done)c=5;
+  $('caption').innerHTML=caps[c];
+  if(S.added&&!S.stir&&!S.done)$('caption').innerHTML+=' <span class="bad">The powder reacts slowly and the temperature is uneven because the solution is not being stirred.</span>';
+  $('tbl').innerHTML=R.map(p=>`<tr><td class="v">${p[0]}</td><td class="v">${fmt(p[1],1)}</td></tr>`).join('')||'<tr><td class="v">&nbsp;</td><td class="v"></td></tr>';
+  $('btnZinc').classList.toggle('primary',true);
+  drawGraph();
+}
+// graph
+const G={l:70,r:20,t:20,b:56};
+function scales(){
+  const cv=$('graph'),W=cv.width,H=cv.height,R=S.readings;
+  let tmax=Math.max(360,R.length?R[R.length-1][0]+30:0);tmax=Math.ceil(tmax/60)*60;
+  let lo=S.Tamb-1,hi=S.Tamb+3;R.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
+  lo=Math.floor((lo-1)/5)*5;hi=Math.ceil((hi+2)/5)*5;
+  return {W,H,tmax,lo,hi,X:t=>G.l+t/tmax*(W-G.l-G.r),Y:v=>G.t+(H-G.t-G.b)*(1-(v-lo)/(hi-lo)),
+    iX:px=>(px-G.l)/(W-G.l-G.r)*tmax,iY:py=>lo+(1-(py-G.t)/(H-G.t-G.b))*(hi-lo)};
+}
+function drawGraph(){
+  const cv=$('graph'),g=cv.getContext('2d'),sc=scales(),{W,H,tmax,lo,hi,X,Y}=sc;g.clearRect(0,0,W,H);
+  g.strokeStyle='#C9D6DA';g.lineWidth=1;g.fillStyle='#56666F';g.font='14px Arial';g.textAlign='right';
+  const ys=(hi-lo)>30?10:5;for(let v=lo;v<=hi;v+=ys){g.beginPath();g.moveTo(G.l,Y(v));g.lineTo(W-G.r,Y(v));g.stroke();g.fillText(v,G.l-8,Y(v)+5)}
+  g.textAlign='center';for(let t=0;t<=tmax;t+=60){g.beginPath();g.moveTo(X(t),G.t);g.lineTo(X(t),H-G.b);g.strokeStyle='#E6EEF0';g.stroke();g.fillText(t,X(t),H-G.b+20)}
+  g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(G.l,G.t);g.lineTo(G.l,H-G.b);g.lineTo(W-G.r,H-G.b);g.stroke();
+  g.fillStyle='#1B2A3A';g.font='15px Arial';g.fillText('Time / s',G.l+(W-G.l-G.r)/2,H-12);
+  g.save();g.translate(18,G.t+(H-G.t-G.b)/2);g.rotate(-Math.PI/2);g.fillText('Temperature / °C',0,0);g.restore();
+  if(S.added){g.setLineDash([6,5]);g.strokeStyle='#888';g.lineWidth=1.5;g.beginPath();g.moveTo(X(S.tAdd),G.t);g.lineTo(X(S.tAdd),H-G.b);g.stroke();g.setLineDash([]);
+    g.fillStyle='#555';g.font='13px Arial';g.textAlign='left';g.fillText(M.name+' added',X(S.tAdd)+5,G.t+14)}
+  // lines
+  if(S.lines){
+    [['a','#003088'],['b','#C45A1A']].forEach(([k,col])=>{const L=S.lines[k];
+      g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(yAt(L,0)));g.lineTo(X(tmax),Y(yAt(L,tmax)));g.stroke();g.setLineDash([]);
+      g.lineWidth=3;g.beginPath();g.moveTo(X(L.x1),Y(L.y1));g.lineTo(X(L.x2),Y(L.y2));g.stroke();
+      [[L.x1,L.y1],[L.x2,L.y2]].forEach(p=>{g.fillStyle='#fff';g.beginPath();g.arc(X(p[0]),Y(p[1]),10,0,6.3);g.fill();g.lineWidth=3;g.stroke()})});
+    if(S.added){const y1=yAt(S.lines.a,S.tAdd),y2=yAt(S.lines.b,S.tAdd);g.strokeStyle='#222';g.lineWidth=2;
+      g.beginPath();g.moveTo(X(S.tAdd)+10,Y(y1));g.lineTo(X(S.tAdd)+10,Y(y2));g.stroke();
+      g.fillStyle='#222';g.font='bold 14px Arial';g.textAlign='left';g.fillText('ΔT = '+fmt(y2-y1,1)+' K',X(S.tAdd)+16,(Y(y1)+Y(y2))/2+5)}}
+  // points
+  g.fillStyle='#0B3C8F';S.readings.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,6.3);g.fill()});
+  $('gHint').innerHTML=(S.lines?'<b>Drag the round handles</b> at the ends of each line until it passes through its points. ':(S.done?'<b>Press Add my lines of best fit</b>: two lines with round handles will appear on the graph for you to drag. ':'When the readings are complete, press Add my lines of best fit: two lines with round handles will appear for you to drag. '))+'Each line is extended back to the moment the metal was added: the gap between the two lines at that time is the temperature change, corrected for heat lost while the reaction happened.';
+  $('dtRead').textContent=S.lines&&S.added?('Temperature change at '+fmt(S.tAdd,0)+' s from your lines: '+fmt(dTfrom(S.lines),1)+' K'):'';
+}
+// dragging
+(function(){
+  const cv=$('graph');
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{ if(!S.lines)return;const sc=scales(),[px,py]=pos(e);let best=null,bd=24;
+    for(const k of ['a','b'])for(const n of ['1','2']){const L=S.lines[k],d=Math.hypot(sc.X(L['x'+n])-px,sc.Y(L['y'+n])-py);if(d<bd){bd=d;best=[k,n]}}
+    if(best){S.drag=best;cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener('pointermove',e=>{ if(!S.drag)return;const sc=scales(),[px,py]=pos(e),[k,n]=S.drag,L=S.lines[k];
+    L['x'+n]=Math.max(0,Math.min(sc.tmax,sc.iX(px)));L['y'+n]=Math.max(sc.lo,Math.min(sc.hi,sc.iY(py)));
+    if(Math.abs(L.x1-L.x2)<5){L['x'+n]=n==='1'?L.x2-5:L.x1+5}});
+  const up=()=>{S.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+})();
+// ---------- calculation ----------
+function buildCalc(){
+  $('calcBox').style.display='';$('calcLocked').style.display='none';
+  const dT=S.locked,m=S.vol,q=m*C_W*dT,n=S.conc*S.vol/1000,dH=-(q/1000)/n;S.calc={dT,q,n,dH};
+  $('dtLine').innerHTML=`Temperature change from your graph, Δ<i>T</i> = <b>${fmt(dT,1)} K</b>. Volume of solution = ${S.vol} cm³, so mass = ${S.vol} g. Concentration = ${fmt(S.conc,1)} mol dm⁻³.`;
+  const box=$('calcRows');box.innerHTML='';
+  const rows=[
+   {id:'q',lab:`Heat gained by the solution, <i>q</i> = ${S.vol} × 4.2 × ${fmt(dT,1)} (J)`,ans:q,tol:.015,show:sig(q,3)},
+   {id:'n',lab:`Moles of CuSO<sub>4</sub> = ${fmt(S.conc,1)} × ${S.vol} ÷ 1000 (mol)`,ans:n,tol:.02,show:sig(n,3)},
+   {id:'dh',lab:'Enthalpy change = −(<i>q</i> in kJ) ÷ moles (kJ mol⁻¹)',ans:dH,tol:.02,show:fmt(dH,0),final:true}];
+  rows.forEach(rw=>{
+    const l=document.createElement('div');l.innerHTML=rw.lab;
+    const inp=document.createElement('input');inp.type='text';inp.size=10;inp.setAttribute('aria-label',rw.lab.replace(/<[^>]+>/g,''));
+    const b=document.createElement('button');b.textContent='Check';const s=document.createElement('button');s.textContent='Show answer';
+    const f=document.createElement('div');f.className='fb';
+    const done=()=>{inp.style.borderColor='#1E7B34';f.innerHTML='<span class="ok">✔ '+rw.show+(rw.final?' kJ mol⁻¹':'')+'</span>';if(rw.final)finish()};
+    b.onclick=()=>{const v=parseFloat(inp.value.replace(/[−–]/g,'-'));
+      if(isNaN(v)){f.innerHTML='<span class="bad">Type a number first.</span>';return}
+      if(rw.final&&v>0&&Math.abs(Math.abs(v)-Math.abs(rw.ans))<=Math.abs(rw.ans)*rw.tol){f.innerHTML='<span class="bad">The size is right, but the temperature rose, so the reaction is exothermic and the sign must be negative.</span>';return}
+      if(Math.abs(v-rw.ans)<=Math.abs(rw.ans)*rw.tol){inp.value=rw.show;done()}else f.innerHTML='<span class="bad">Not quite. Check your working, or press Show answer.</span>'};
+    s.onclick=()=>{inp.value=rw.show;done()};
+    box.append(l,inp,b,s,f)});
+}
+function finish(){
+  const c=S.calc;$('compare').style.display='';S.logged=true;
+  const diff=Math.abs(c.dH-M.dh)/Math.abs(M.dh)*100;
+  $('cmpText').innerHTML=`Your experimental value: <b>${fmt(c.dH,0)} kJ mol⁻¹</b>. Accepted value: about <b>${M.dh} kJ mol⁻¹</b>. Your value is <b>${fmt(diff,0)}%</b> ${c.dH>M.dh?'smaller':'larger'} in size than the accepted value.`;
+  const mx=Math.max(Math.abs(c.dH),Math.abs(M.dh));
+  $('cmpBars').innerHTML=`<div class="bar" style="width:${Math.abs(c.dH)/mx*100}%;background:#003088">Experiment: ${fmt(c.dH,0)}</div><div class="bar" style="width:${Math.abs(M.dh)/mx*100}%;background:#7a8a92">Accepted: ${M.dh}</div>`;
+  if(!$('reasons').children.length){
+    const Rz=[['The cup, thermometer, stirrer and metal powder also absorb some heat, which was not included in the calculation',1],['The solution is assumed to have the density and specific heat capacity of water',1],['Heat lost during the reaction is only partly corrected by drawing the lines',1],['The thermometer and the lines of best fit have uncertainty',1],['The metal was in excess, so the moles of metal should be used instead',0],['The reaction is endothermic, so the value should be positive',0],['The copper sulfate concentration changes the enthalpy change per mole',0]];
+    $('reasons').innerHTML=Rz.map(x=>`<label><input type="checkbox" data-c="${x[1]}"> ${x[0]}</label>`).join('')}
+  const k=runs.length+1;if(!S.runAdded){runs.push([k,M.sym,S.conc,S.vol,c.dT,c.dH]);S.runAdded=true}
+  $('runs').innerHTML=runs.map(r=>`<tr><td class="v">${r[0]}</td><td class="v">${r[1]}</td><td class="v">${fmt(r[2],1)}</td><td class="v">${r[3]}</td><td class="v">${fmt(r[4],1)}</td><td class="v">${fmt(r[5],0)}</td></tr>`).join('');
+}
+$('btnReasons').onclick=()=>{
+  const cbs=[...document.querySelectorAll('#reasons input')];let right=0,wrong=0,miss=0;
+  cbs.forEach(c=>{const should=c.dataset.c==='1';if(c.checked&&should)right++;else if(c.checked&&!should)wrong++;else if(!c.checked&&should)miss++;c.parentElement.style.color=c.checked?(should?'#1E7B34':'#9C0006'):''});
+  let m=`${right} correct`;if(wrong)m+=`, ${wrong} not a reason (marked red)`;if(miss)m+=`, ${miss} reason${miss>1?'s':''} still to find`;
+  $('reasonFb').innerHTML=(wrong===0&&miss===0?'<span class="ok">All correct. </span>':'')+m+'.';};
+// ---------- loop ----------
+function frame(now){
+  const dtReal=Math.min(.1,(now-last)/1000);last=now;
+  if(!paused){let sim=dtReal*speed;while(sim>1e-6){const d=Math.min(.1,sim);step(d);sim-=d}}
+  render();requestAnimationFrame(frame);
+}
+newRun();requestAnimationFrame(frame);
+window.__sim={get S(){return S},speedSet:v=>{speed=v},bestFit};
+</script></body></html>

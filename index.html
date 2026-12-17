@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chemistry Simulations</title>
+<meta name="description" content="Free interactive chemistry practical simulations for teachers and students.">
+<style>
+:root{--navy:#003088;--ink:#1B2A3A;--mute:#56666F;--line:#C9D6DA;--soft:#E6ECF7}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(90deg,#003088,#1F4DAA);color:#fff;padding:22px 16px}
+header div,main,footer div{max-width:1040px;margin:0 auto}
+header h1{margin:0;font-size:28px}header p{margin:6px 0 0;font-size:16px;opacity:.95}
+main{padding:18px 16px 30px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:20px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:18px;color:var(--navy)}
+.card p{margin:0;font-size:15px;line-height:1.45;flex:1}
+.tag{align-self:flex-start;display:inline-block;font-size:12px;background:var(--soft);color:var(--navy);border-radius:12px;padding:3px 10px}
+.open{display:inline-block;align-self:flex-start;background:var(--navy);color:#fff;text-decoration:none;border-radius:6px;padding:8px 16px;font-size:15px}
+.open:hover,.open:focus{background:#00246A}
+.note{background:#F5F8FD;border-left:4px solid var(--navy);padding:10px 14px;font-size:14px;margin:0 0 18px}
+footer{border-top:1px solid var(--line);padding:16px;font-size:13px;color:var(--mute)}
+</style></head><body>
+<header><div><h1>Chemistry Simulations</h1><p>Free interactive practicals for chemistry lessons. Choose a simulation to start.</p></div></header>
+<main>
+<p class="note">Each simulation opens in your browser and works on computers and tablets. There is nothing to install and no sign-in. No personal data is collected.</p>
+<div class="chips" role="group" aria-label="Filter by topic">
+ <button aria-pressed="true" data-t="all">All</button><button aria-pressed="false" data-t="Energetics">Energetics</button><button aria-pressed="false" data-t="Rates of reaction">Rates of reaction</button><button aria-pressed="false" data-t="Separation techniques">Separation techniques</button>
+</div>
+<div class="grid" id="grid">
+ <article class="card" data-t="Energetics"><span class="tag">Energetics</span><h2>Enthalpy of displacement: metals and copper sulfate</h2>
+  <p>Add magnesium, zinc, iron or tin to copper sulfate solution, record the temperature, use the extrapolation method to find the temperature rise and calculate the enthalpy change.</p><a class="open" href="sims/metal-displacement/">Open simulation</a></article>
+ <article class="card" data-t="Energetics"><span class="tag">Energetics</span><h2>Calorimetry: enthalpy of combustion</h2>
+  <p>Burn a fuel to heat water, record the masses and temperatures, then calculate the enthalpy of combustion and compare it with the accepted value.</p><a class="open" href="sims/calorimetry/">Open simulation</a></article>
+ <article class="card" data-t="Energetics"><span class="tag">Energetics</span><h2>Enthalpy of hydration of copper sulfate</h2>
+  <p>Dissolve anhydrous and hydrated copper sulfate in water, then use a Hess cycle to find the enthalpy of hydration.</p><a class="open" href="sims/hess-copper-sulfate/">Open simulation</a></article>
+ <article class="card" data-t="Rates of reaction"><span class="tag">Rates of reaction</span><h2>Rate of reaction: magnesium and hydrochloric acid</h2>
+  <p>Collect hydrogen in a gas syringe at different acid concentrations, draw a tangent on a gridded graph to find the initial rate and decide the order of reaction.</p><a class="open" href="sims/rate-mg-hcl/">Open simulation</a></article>
+ <article class="card" data-t="Separation techniques"><span class="tag">Separation techniques</span><h2>Paper chromatography: separating dyes</h2>
+  <p>Choose a polar or non-polar solvent, watch four dyes separate, measure the distances in mm and calculate the R<sub>f</sub> values.</p><a class="open" href="sims/chromatography-dyes/">Open simulation</a></article>
+ <article class="card" data-t="Separation techniques"><span class="tag">Separation techniques</span><h2>Paper chromatography: what is in the mixture?</h2>
+  <p>Calculate the R<sub>f</sub> values of the two spots in a mixture and match them to known dyes.</p><a class="open" href="sims/chromatography-mixture/">Open simulation</a></article>
+</div>
+</main>
+<footer><div>Free for teachers to use in lessons. Created by [add your name]. Questions or problems: [add your email].</div></footer>
+<script>
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('#grid .card').forEach(c=>{c.style.display=(b.dataset.t==='all'||c.dataset.t===b.dataset.t)?'':'none'});
+});
+</script></body></html>

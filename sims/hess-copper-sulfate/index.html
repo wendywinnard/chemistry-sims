@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enthalpy of hydration of copper sulfate using Hess's law</title>
+<style>
+:root{--navy:#003088;--ink:#1B2A3A;--mute:#56666F;--line:#C9D6DA;--soft:#E6ECF7;--red:#C00000;--green:#1E7B34}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(90deg,#003088,#1F4DAA);color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.92}
+main{max-width:1180px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--navy)}
+#caption{border:1px solid var(--navy);border-radius:6px;background:#F5F8FD;padding:9px 12px;font-size:15px;min-height:52px;margin-top:8px}
+#warn{color:#9C0006;font-weight:bold;font-size:13px;min-height:18px;margin-top:4px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;font-size:13px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff}button.primary:hover{background:#00246A}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.row label{font-size:13px}
+select,input[type=text],input[type=number]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+input[type=number]{width:84px}
+table.data{border-collapse:collapse;width:100%;font-size:13px}
+table.data td,table.data th{border:1px solid #333;padding:3px 6px}
+table.data th{background:#f1f6f7;text-align:center}
+table.data td.v{text-align:center;color:var(--red);font-weight:bold}
+ol.steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li.done{color:var(--green)}ol.steps li.done::marker{content:"\2713  "}
+ol.steps li.now{font-weight:bold;color:var(--navy)}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;touch-action:none}
+.calc{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center;font-size:14px}
+.calc .fb{grid-column:1/-1;font-size:13px;margin:-2px 0 4px}
+.ok{color:var(--green)}.bad{color:#9C0006}
+.bars .bar{height:22px;border-radius:4px;color:#fff;font-size:12px;line-height:22px;padding:0 8px;margin:4px 0;white-space:nowrap;overflow:hidden}
+.wide{grid-column:1/-1}.small{font-size:12px;color:var(--mute)}
+.reasons label{display:block;font-size:14px;margin:4px 0}
+.eq{font-size:14px;margin:4px 0 8px}
+.rec{font-size:13px;margin:6px 0 8px;line-height:1.5}
+</style></head><body>
+<header><h1>Enthalpy of hydration of copper sulfate using Hess's law</h1><p>Dissolve anhydrous and then hydrated copper sulfate in excess water, find each temperature change by extrapolation, then use Hess's law to find the enthalpy change of hydration.</p></header>
+<main>
+<section class="card">
+<h2>Laboratory bench</h2>
+<svg id="svg" viewBox="0 0 660 400" width="100%" role="img" aria-label="Polystyrene cup in a glass beaker with thermometer, stirrer and a balance">
+ <defs><clipPath id="cupClip"><path d="M268 190 L392 190 L370 350 L290 350 Z"/></clipPath></defs>
+ <rect width="660" height="400" fill="#fff"/>
+ <text id="titleTxt" x="30" y="40" font-size="15" fill="#C00000">anhydrous copper(II) sulfate + water</text>
+ <text id="tempBig" x="30" y="86" font-size="40" fill="#C00000"></text>
+ <g><rect x="500" y="24" width="120" height="44" rx="6" fill="#222"/><text id="clock" x="560" y="56" font-size="26" text-anchor="middle" fill="#9fe870" font-family="'Courier New',monospace">00:00</text><text x="560" y="82" font-size="10" text-anchor="middle" fill="#666">stopwatch</text></g>
+ <rect x="22" y="358" width="616" height="8" fill="#555"/>
+ <!-- glass beaker -->
+ <path d="M246 156 L246 354 Q246 358 250 358 L410 358 Q414 358 414 354 L414 156" fill="rgba(190,222,240,.18)" stroke="#8fb4c8" stroke-width="2.5"/>
+ <!-- cup -->
+ <path d="M268 190 L392 190 L370 350 L290 350 Z" fill="#fbfbfb" stroke="#bbb" stroke-width="2"/>
+ <g clip-path="url(#cupClip)">
+  <rect id="soln" x="260" y="250" width="140" height="100" fill="rgba(160,200,230,.18)"/>
+  <rect id="sol" x="260" y="342" width="140" height="8" fill="#e9e7df" opacity="0"/>
+ </g>
+ <g font-size="10" fill="#222">
+  <text x="236" y="176" text-anchor="end">glass beaker</text><line x1="240" y1="173" x2="248" y2="173" stroke="#333"/>
+  <text x="236" y="262" text-anchor="end">expanded polystyrene cup</text><line x1="240" y1="259" x2="290" y2="259" stroke="#333"/>
+  <text x="236" y="320" text-anchor="end">water</text><line x1="240" y1="317" x2="298" y2="317" stroke="#333"/>
+ </g>
+ <!-- balance -->
+ <g id="balG">
+  <text x="560" y="292" font-size="10" text-anchor="middle" fill="#222">balance</text>
+  <rect x="480" y="330" width="160" height="28" rx="4" fill="#cfd6da" stroke="#9aa6ad"/>
+  <rect x="500" y="335" width="74" height="17" rx="2" fill="#222"/><text id="balTxt" x="570" y="348" font-size="13" text-anchor="end" fill="#9fe870" font-family="'Courier New',monospace">0.00 g</text>
+  <rect x="505" y="322" width="110" height="6" rx="2" fill="#aab4ba"/>
+  <g id="boatBal" transform="translate(560,321)"><path d="M-30 0 L30 0 L22 -10 L-22 -10 Z" fill="#ddd" stroke="#777"/><ellipse id="balSolid" cx="0" cy="-10" rx="20" ry="6" fill="#e9e7df" stroke="#999" stroke-width=".6" opacity="0"/></g>
+ </g>
+ <!-- lid + probes -->
+ <g id="lidG">
+  <rect x="262" y="184" width="136" height="6" rx="2" fill="#f4f4f4" stroke="#777"/>
+  <g id="probes" style="opacity:0">
+   <rect x="326" y="108" width="8" height="232" rx="4" fill="#f4f4f4" stroke="#888"/>
+   <rect id="merc" x="328.5" y="300" width="3" height="38" fill="#d11"/>
+   <circle cx="330" cy="338" r="4.4" fill="#d11"/>
+   <g id="stir"><line x1="346" y1="130" x2="346" y2="332" stroke="#8a5a2b" stroke-width="3"/><circle cx="346" cy="128" r="5" fill="#8a5a2b"/><ellipse cx="330" cy="334" rx="16" ry="4.5" fill="none" stroke="#8a5a2b" stroke-width="3"/></g>
+  </g>
+  <g font-size="10" fill="#222" id="lidLabels" style="opacity:0"><text x="430" y="150">stirrer</text><line x1="351" y1="147" x2="426" y2="147" stroke="#333"/>
+  <text x="430" y="184">plastic lid</text><line x1="400" y1="187" x2="426" y2="181" stroke="#333"/>
+  <text x="250" y="130" text-anchor="end">thermometer</text><line x1="254" y1="127" x2="326" y2="127" stroke="#333"/></g>
+ </g>
+ <g id="pour" style="display:none"></g>
+ <g id="boat" style="display:none"><path d="M-30 0 L30 0 L22 12 L-22 12 Z" fill="#ddd" stroke="#777"/><ellipse id="boatM" cx="0" cy="-2" rx="22" ry="5" fill="#e9e7df" stroke="#999" stroke-width=".6"/></g>
+</svg>
+<div id="caption"></div><div id="warn"></div>
+<div class="row"><span class="small">Simulation speed:</span>
+ <button data-sp="1">&times;1</button><button data-sp="5">&times;5</button><button data-sp="20">&times;20</button><button id="pauseBtn">Pause</button></div>
+</section>
+
+<section style="display:grid;gap:12px;align-content:start">
+ <div class="card"><h2>Controls</h2>
+  <div class="row"><label for="mode">Experiment:</label><select id="mode"><option value="A" selected>A: anhydrous CuSO&#8324; in water</option><option value="H">B: hydrated CuSO&#8324;&middot;5H&#8322;O in water</option></select></div>
+  <div class="eq" id="eq"></div>
+  <div class="row"><label for="vol">Volume of water:</label><select id="vol"><option>25</option><option>50</option><option>75</option><option>100</option></select> cm&sup3;
+    <button id="btnMeasure" class="primary">Measure water into cup</button></div>
+  <div class="row"><label for="mass">Mass of solid:</label><input type="number" id="mass" step="0.01" min="0" value="4.00"> g
+    <button id="btnWeigh" class="primary">Weigh solid</button></div>
+  <div class="small" id="massNote" style="margin:-2px 0 6px"></div>
+  <div class="row"><button id="btnFit">Fit lid, thermometer and stirrer</button><button id="btnStart">Start stopwatch</button>
+    <label><input type="checkbox" id="chkStir"> Stir</label></div>
+  <div class="row"><button id="btnAdd" class="primary">Add the solid</button><button id="btnNew">Start again</button></div>
+ </div>
+ <div class="card"><h2>Method</h2><ol class="steps" id="steps"></ol></div>
+ <div class="card"><h2>Results</h2><div class="rec" id="rec">&nbsp;</div>
+  <table class="data"><thead><tr><th>Time / s</th><th>Temperature / &deg;C</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</section>
+
+<section class="card wide"><h2>Graph and extrapolation</h2>
+ <canvas id="graph" width="1000" height="360" aria-label="Temperature against time"></canvas>
+ <div class="row"><button id="btnLines" class="primary">Add my lines of best fit</button><button id="btnAuto">Show me best-fit lines</button><button id="btnUse" class="primary">Use my lines</button>
+  <span id="dtRead" class="small"></span></div>
+ <div id="lineFb" style="font-size:14px"></div>
+ <p class="small" id="gHint"></p>
+</section>
+
+<section class="card wide"><h2>Calculation for this experiment</h2><div id="calcLocked" class="small">Add the solid, finish the readings and use your lines of best fit to unlock the calculation.</div>
+ <div id="calcBox" style="display:none">
+  <p class="small">The water is in excess, so all of the solid dissolves. Use the moles of the solid you weighed. Use <i>q</i> = <i>m</i> &times; <i>c</i> &times; &Delta;<i>T</i> with <i>c</i> = 4.2 J g<sup>&minus;1</sup> K<sup>&minus;1</sup> and 1 cm&sup3; of water = 1 g. <i>A</i><sub>r</sub>: Cu = 63.5, S = 32.1, O = 16.0, H = 1.0. <i>M</i><sub>r</sub> of CuSO<sub>4</sub> = 159.6. <i>M</i><sub>r</sub> of CuSO<sub>4</sub>&middot;5H<sub>2</sub>O = 249.6.</p>
+  <p id="dtLine" style="font-size:14px"></p>
+  <div class="calc" id="calcRows"></div>
+  <div id="compare" style="display:none">
+   <h2 style="margin-top:14px">Compare with the accepted value</h2>
+   <div id="cmpText"></div><div class="bars" id="cmpBars"></div>
+   <p style="margin:10px 0 4px"><b>Why might your value differ from the accepted value?</b> Tick every reason that applies.</p>
+   <div class="reasons" id="reasons"></div>
+   <div class="row"><button id="btnReasons" class="primary">Check my reasons</button></div><div id="reasonFb" style="font-size:14px"></div>
+   <p class="small" id="nextHint"></p>
+  </div></div></section>
+
+<section class="card wide"><h2>Hess's law: enthalpy change of hydration</h2>
+ <div id="hessLocked" class="small">Complete both experiments, A (anhydrous) and B (hydrated), and calculate each enthalpy change of solution. Then this section unlocks.</div>
+ <div id="hessBox" style="display:none">
+  <svg id="hessSvg" viewBox="-50 0 700 250" width="100%" role="img" aria-label="Hess cycle for the hydration of copper sulfate">
+   <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+   <text x="20" y="40" font-size="16" fill="#1B2A3A">CuSO&#8324;(s) + 5H&#8322;O(l)</text>
+   <text x="620" y="40" font-size="16" text-anchor="end" fill="#1B2A3A">CuSO&#8324;&middot;5H&#8322;O(s)</text>
+   <line x1="215" y1="34" x2="400" y2="34" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+   <text id="hyTxt" x="308" y="24" font-size="14" text-anchor="middle" font-weight="bold" fill="#003088">&Delta;H hydration = ?</text>
+   <text x="320" y="238" font-size="16" text-anchor="middle" fill="#1B2A3A">CuSO&#8324;(aq)</text>
+   <line x1="90" y1="52" x2="262" y2="208" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+   <line x1="555" y1="52" x2="382" y2="208" stroke="#333" stroke-width="2" marker-end="url(#ah)"/>
+   <text id="h1txt" x="150" y="128" font-size="14" text-anchor="end" font-weight="bold" fill="#C00000"></text>
+   <text x="150" y="146" font-size="12" text-anchor="end" fill="#56666F">anhydrous dissolves in water</text>
+   <text id="h2txt" x="490" y="128" font-size="14" font-weight="bold" fill="#C00000"></text>
+   <text x="490" y="146" font-size="12" fill="#56666F">hydrated dissolves in water</text>
+  </svg>
+  <p class="small">Both routes start with the same substances and end with the same solution, so the enthalpy changes must match: &Delta;H hydration + &Delta;H<sub>2</sub> = &Delta;H<sub>1</sub>.</p>
+  <p id="hessUsed" style="font-size:14px"></p>
+  <div class="calc" id="hessRows"></div>
+  <div id="hessCompare" style="display:none">
+   <h2 style="margin-top:14px">Compare with the accepted value</h2>
+   <div id="hcmpText"></div><div class="bars" id="hcmpBars"></div>
+   <p style="margin:10px 0 4px"><b>Why might your value differ from the accepted value?</b> Tick every reason that applies.</p>
+   <div class="reasons" id="hreasons"></div>
+   <div class="row"><button id="btnHReasons" class="primary">Check my reasons</button></div><div id="hreasonFb" style="font-size:14px"></div>
+  </div>
+ </div></section>
+
+<section class="card wide"><h2>Your runs</h2>
+ <table class="data"><thead><tr><th>Run</th><th>Experiment</th><th>Water / cm&sup3;</th><th>Mass of solid / g</th><th>Moles of solid / mol</th><th>&Delta;T / K</th><th>&Delta;H of solution / kJ mol&minus;1</th></tr></thead><tbody id="runs"><tr><td class="v" colspan="7">&nbsp;</td></tr></tbody></table>
+ <p class="small">Repeat either experiment with a different mass or volume of water. The latest result for each experiment is used in the Hess's law calculation.</p>
+ <p class="small">Safety (real practical): copper(II) sulfate is harmful if swallowed and an irritant, so wear eye protection.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), C_W=4.2, CAP=4 /* J/K: cup, probes */, KLOSS=0.0008;
+/* dh: accepted enthalpy change of solution, kJ per mol (approximate data book values).
+   kS / kU: dissolving rate constant (per s) when stirred / not stirred. dur: seconds recorded after adding the solid.
+   lim: most solid, in g per cm3 of water, that will dissolve (keeps the water in excess). */
+const EXP={
+ A:{name:'anhydrous copper(II) sulfate',short:'anhydrous',formula:'CuSO<sub>4</sub>',Mr:159.6,dh:-66.5,kS:0.06,kU:0.015,dur:300,solid:'#e9e7df',lim:0.17,eq:'CuSO<sub>4</sub>(s) + water &rarr; CuSO<sub>4</sub>(aq) &nbsp;(&Delta;H<sub>1</sub>)'},
+ H:{name:'hydrated copper(II) sulfate',short:'hydrated',formula:'CuSO<sub>4</sub>&middot;5H<sub>2</sub>O',Mr:249.6,dh:11.7,kS:0.05,kU:0.012,dur:360,solid:'#2f6fd0',lim:0.28,eq:'CuSO<sub>4</sub>&middot;5H<sub>2</sub>O(s) + water &rarr; CuSO<sub>4</sub>(aq) + 5H<sub>2</sub>O(l) &nbsp;(&Delta;H<sub>2</sub>)'}};
+const ACC_HYD=Math.round((EXP.A.dh-EXP.H.dh)*10)/10; // -78.2
+let E=EXP.A, S, speed=5, paused=false, last=performance.now(), runs=[], results={A:null,H:null}, flick=0;
+const rnd=(a,b)=>a+Math.random()*(b-a), fmt=(x,d)=>(+x).toFixed(d);
+const sfmt=(x,d)=>(x<0?'−':(x>0?'+':''))+Math.abs(x).toFixed(d);
+function sig(x,n){return x===0?'0':String(+(+x).toPrecision(n))}
+function newRun(){
+  S={mode:$('mode').value,vol:+$('vol').value,mass:0,measured:false,weighed:false,fitted:false,running:false,t:0,Tamb:rnd(19,23),T:0,stir:$('chkStir').checked,
+     added:false,tAdd:null,n0:0,nRem:0,readings:[],nextRec:0,zAnim:0,done:false,lines:null,drag:null,locked:null,lidX:110,lidY:345,calcBuilt:false,logged:false,runAdded:false};
+  S.T=S.Tamb;$('mode').disabled=false;$('vol').disabled=false;$('mass').disabled=false;
+  $('calcBox').style.display='none';$('calcLocked').style.display='';$('compare').style.display='none';$('lineFb').textContent='';$('dtRead').textContent='';warn('');
+  $('reasons').innerHTML='';$('reasonFb').textContent='';
+  applyMode();
+}
+function warn(m){$('warn').textContent=m}
+function applyMode(){
+  E=EXP[$('mode').value];
+  $('eq').innerHTML=E.eq;
+  $('titleTxt').textContent=E.name+' + water';
+  $('sol').setAttribute('fill',E.solid);$('boatM').setAttribute('fill',E.solid);$('balSolid').setAttribute('fill',E.solid);
+  $('btnAdd').textContent='Add the '+E.short+' copper sulfate';
+  setDefaultMass();
+}
+function setDefaultMass(){
+  if(S&&S.weighed)return;
+  const v=+$('vol').value;$('mass').value=(Math.round(0.001*v*E.Mr*10)/10).toFixed(2);
+  $('massNote').textContent='The water must be in excess: use no more than '+(Math.floor(E.lim*v*10)/10).toFixed(1)+' g in '+v+' cm³, and at least 0.5 g.';
+}
+// ---------- actions ----------
+$('mode').onchange=applyMode;$('vol').onchange=setDefaultMass;
+$('btnMeasure').onclick=()=>{ if(S.measured)return warn('The water is already in the cup. Press Start again to change it.');
+  S.vol=+$('vol').value;S.mode=$('mode').value;S.measured=true;$('vol').disabled=true;$('mode').disabled=true;warn('');};
+$('btnWeigh').onclick=()=>{ if(!S.measured)return warn('Measure the water into the cup first.'); if(S.weighed)return warn('The solid is already weighed. Press Start again to change it.');
+  const m=parseFloat($('mass').value),lim=Math.floor(E.lim*S.vol*10)/10;
+  if(isNaN(m)||m<0.5)return warn('Use at least 0.5 g of solid so that the temperature change is big enough to measure.');
+  if(m>lim)return warn('Too much solid: the water must be in excess so that all of it dissolves. Use no more than '+lim.toFixed(1)+' g in '+S.vol+' cm³.');
+  S.mass=Math.round(m*100)/100;S.n0=S.nRem=S.mass/E.Mr;S.weighed=true;$('mass').disabled=true;$('mass').value=S.mass.toFixed(2);warn('');};
+$('btnFit').onclick=()=>{ if(!S.measured)return warn('Measure the water into the cup first.'); if(!S.weighed)return warn('Weigh the solid first.'); S.fitted=true;warn('');};
+$('btnStart').onclick=()=>{ if(!S.fitted)return warn('Fit the lid, thermometer and stirrer first.'); if(S.running||S.done)return; S.running=true;warn('');};
+$('chkStir').onchange=e=>{S.stir=e.target.checked};
+$('btnAdd').onclick=()=>{
+  if(!S.running)return warn('Start the stopwatch and record the temperature for 2 minutes before adding the solid.');
+  if(S.added)return;
+  if(S.t<90)return warn('Wait. You need several steady readings first: add the solid at 2 minutes (120 s).');
+  S.added=true;S.tAdd=S.t;S.zAnim=0.001;warn('');};
+$('btnNew').onclick=()=>newRun();
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause'};
+// ---------- physics ----------
+function step(dt){
+  if(!S.running)return;
+  S.t+=dt;
+  if(!S.added&&S.t>=105&&speed>1){speed=1}
+  S.T-=KLOSS*(S.T-S.Tamb)*dt;
+  if(S.added&&S.nRem>1e-9){
+    const k=S.stir?E.kS:E.kU;
+    const dn=S.nRem*(1-Math.exp(-k*dt));S.nRem-=dn;
+    S.T+=dn*(-E.dh)*1000/(S.vol*C_W+CAP+0.5*S.mass);
+  }
+  while(S.t>=S.nextRec&&!S.done){
+    const noise=(S.added&&!S.stir)?rnd(-.15,.15):rnd(-.04,.04);
+    S.readings.push([S.nextRec,+(Math.round((S.T+noise)*10)/10).toFixed(1)]);S.nextRec+=30;
+  }
+  if(S.added&&S.t>=S.tAdd+E.dur){S.done=true;S.running=false}
+}
+// ---------- regression ----------
+function lin(pts){const n=pts.length,sx=pts.reduce((a,p)=>a+p[0],0),sy=pts.reduce((a,p)=>a+p[1],0),sxx=pts.reduce((a,p)=>a+p[0]*p[0],0),sxy=pts.reduce((a,p)=>a+p[0]*p[1],0);
+  const m=(n*sxy-sx*sy)/(n*sxx-sx*sx),b=(sy-m*sx)/n;return {m,b}}
+function extremeIdx(post){const sg=E.dh<0?1:-1;return post.reduce((a,p,i)=>sg*p[1]>sg*post[a][1]?i:a,0)}
+function bestFit(){
+  const R=S.readings,pre=R.filter(p=>p[0]<S.tAdd-1),post=R.filter(p=>p[0]>S.tAdd);
+  const pk=extremeIdx(post);
+  let cool=post.slice(Math.min(post.length-4,pk+2));if(cool.length<3)cool=post.slice(-4);
+  const l1=lin(pre),l2=lin(cool);
+  return {a:{x1:pre[0][0],y1:l1.m*pre[0][0]+l1.b,x2:pre[pre.length-1][0],y2:l1.m*pre[pre.length-1][0]+l1.b},
+          b:{x1:cool[0][0],y1:l2.m*cool[0][0]+l2.b,x2:cool[cool.length-1][0],y2:l2.m*cool[cool.length-1][0]+l2.b}};
+}
+function yAt(L,t){return L.y1+(L.y2-L.y1)/(L.x2-L.x1)*(t-L.x1)}
+function dTfrom(lines){return yAt(lines.b,S.tAdd)-yAt(lines.a,S.tAdd)}
+$('btnLines').onclick=()=>{ if(!S.done)return warn('Finish the experiment first: keep stirring until the readings stop.');
+  const R=S.readings,pre=R.filter(p=>p[0]<S.tAdd-1),post=R.filter(p=>p[0]>S.tAdd),pk=extremeIdx(post),cool=post.slice(pk+1);
+  S.lines={a:{x1:pre[0][0],y1:pre[0][1]+0.4,x2:pre[pre.length-1][0],y2:pre[pre.length-1][1]+0.4},b:{x1:cool[0][0],y1:cool[0][1]+0.6,x2:cool[cool.length-1][0],y2:cool[cool.length-1][1]+0.6}};warn('');};
+$('btnAuto').onclick=()=>{ if(!S.done)return warn('Finish the experiment first.'); S.lines=bestFit();warn('');};
+$('btnUse').onclick=()=>{
+  if(!S.lines)return warn('Add your lines of best fit first.');
+  const d=dTfrom(S.lines),ref=dTfrom(bestFit());S.locked=Math.round(d*10)/10;
+  const diff=Math.abs(d-ref);
+  $('lineFb').innerHTML=diff<=Math.max(0.3,Math.abs(ref)*0.06)?`<span class="ok">✔ Good fit. Your extrapolated temperature change is ${sfmt(S.locked,1)} K (best fit gives ${sfmt(ref,1)} K).</span>`:`<span class="bad">Your temperature change is ${sfmt(S.locked,1)} K but the best fit gives about ${sfmt(ref,1)} K. Check that each line passes through its points, or press Show me best-fit lines. You can still continue with your value.</span>`;
+  buildCalc();warn('');};
+// ---------- drawing ----------
+function render(){
+  flick++;
+  const lvl=Math.min(150,S.vol/150*140)*(S.measured?1:0);
+  $('soln').setAttribute('y',350-lvl);$('soln').setAttribute('height',lvl+1);
+  const f=S.n0>0?S.nRem/S.n0:1, cM=S.n0>0?(S.n0-S.nRem)/(S.vol/1000):0;
+  const al=S.measured?0.18+Math.min(.62,0.5*cM):0, cr=[160,200,230].map((v,i)=>Math.round(v+([40,140,220][i]-v)*Math.min(1,cM/0.5)));
+  $('soln').setAttribute('fill',`rgba(${cr[0]},${cr[1]},${cr[2]},${al})`);
+  const showSol=S.added&&(S.zAnim>=0.6||S.zAnim===0)?1:0;
+  $('sol').setAttribute('height',8*f+0.01);$('sol').setAttribute('y',350-8*f);$('sol').setAttribute('opacity',showSol*(f>0.002?0.95:0));
+  $('balSolid').setAttribute('opacity',S.weighed&&!S.added?1:0);
+  $('boatBal').style.display=(S.added)?'none':'';
+  $('balTxt').textContent=(S.weighed&&!S.added?fmt(S.mass,2):'0.00')+' g';
+  // lid and probes
+  let tx=S.fitted?0:S.lidX-330, ty=S.fitted?0:S.lidY-187;
+  let lift=0;if(S.zAnim>0&&S.zAnim<1){S.zAnim=Math.min(1,S.zAnim+0.012*Math.max(1,speed/5));lift=Math.sin(Math.PI*S.zAnim)*46}
+  if(S.zAnim>=1)S.zAnim=1;
+  $('lidG').setAttribute('transform',`translate(${tx},${ty-lift})`);
+  $('probes').style.opacity=S.fitted?1:0;$('lidLabels').style.opacity=S.fitted?1:0;
+  $('stir').setAttribute('transform',S.stir&&S.fitted&&S.running?`translate(0,${Math.sin(flick*.25)*9-9})`:'');
+  const mh=Math.max(2,Math.min(228,(S.T-10)/90*220));$('merc').setAttribute('y',338-mh);$('merc').setAttribute('height',mh);
+  $('tempBig').textContent=S.fitted?(fmt(S.T,1)+' °C'):'';
+  const m=Math.floor(S.t/60),s=Math.floor(S.t%60);$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  // pouring
+  const P=$('pour'),B=$('boat');
+  if(S.zAnim>0&&S.zAnim<1){B.style.display='';P.style.display='';
+    const z=S.zAnim,e=Math.min(1,z*3);B.setAttribute('transform',`translate(${520-e*190},120) rotate(${-e*38})`);
+    let h='';for(let i=0;i<22;i++){const ph=(z*1.6-i*0.03);if(ph<0||ph>1)continue;const rx=((i*37)%17)-8;h+=`<circle cx="${312+rx*0.8}" cy="${150+ph*170}" r="2.2" fill="${E.solid}" stroke="#999" stroke-width=".4"/>`}
+    P.innerHTML=h}else{B.style.display='none';P.style.display='none'}
+  updateUI();
+}
+function updateUI(){
+  const R=S.readings,steps=[['Measure the water into the polystyrene cup',S.measured],['Weigh the solid on the balance',S.weighed],['Fit the lid, thermometer and stirrer',S.fitted],['Start the stopwatch, stir, and record the temperature every 30 s',S.running||S.done],
+   ['At 2 minutes (120 s) add all the solid and keep stirring',S.added],['Keep recording until the readings are complete',S.done],['Add lines of best fit and extend them back to the time the solid was added',S.locked!=null],['Calculate the enthalpy change of solution',!!S.logged]];
+  const cur=steps.findIndex(s=>!s[1]);
+  $('steps').innerHTML=steps.map((s,i)=>`<li class="${s[1]?'done':(i===cur?'now':'')}">${s[0]}</li>`).join('');
+  const caps=['Choose the experiment and the volume of water, then measure the water into the expanded polystyrene cup. The cup sits in a glass beaker to keep it stable.',
+   'Weigh the solid on the balance. The water is in excess, so all of the solid will dissolve. Use the mass shown on the balance in your calculation.',
+   'Put the plastic lid on the cup. It holds the thermometer and stirrer, and it reduces heat loss.',
+   'Start the stopwatch. Stir gently. A temperature reading is recorded every 30 seconds.',
+   S.t>=120?`<b>It is 2 minutes.</b> Add all the ${E.short} copper sulfate now, and keep stirring.`:`Keep stirring and recording. At 2 minutes (120 s) add all of the solid. The water is in excess.`,
+   'Keep stirring. The temperature changes quickly as the solid dissolves, then slowly drifts back towards room temperature.',
+   S.lines?'Drag the handles until each line passes through its points, then press <b>Use my lines</b>.':'The readings are complete. Add a line of best fit through the points before the solid was added, and one through the points after the temperature change. Extend both lines back to the time the solid was added.',
+   'Now calculate the enthalpy change of solution using the temperature change from your graph.'];
+  let c=cur<0?7:cur;if(c===5&&S.done)c=6;if(c===6&&S.locked!=null)c=7;if(S.done&&S.locked!=null)c=7;
+  $('caption').innerHTML=caps[c];
+  if(S.added&&!S.stir&&!S.done)$('caption').innerHTML+=' <span class="bad">The solid dissolves slowly and the temperature is uneven because the solution is not being stirred.</span>';
+  $('tbl').innerHTML=R.map(p=>`<tr><td class="v">${p[0]}</td><td class="v">${fmt(p[1],1)}</td></tr>`).join('')||'<tr><td class="v">&nbsp;</td><td class="v"></td></tr>';
+  $('rec').innerHTML=(S.measured?`Volume of water = <b>${S.vol} cm³</b>`:'')+(S.weighed?`<br>Mass of ${E.formula} = <b>${fmt(S.mass,2)} g</b>`:'')||'&nbsp;';
+  drawGraph();
+}
+// graph
+const G={l:70,r:20,t:20,b:56};
+function scales(){
+  const cv=$('graph'),W=cv.width,H=cv.height,R=S.readings;
+  let tmax=Math.max(360,R.length?R[R.length-1][0]+30:0);tmax=Math.ceil(tmax/60)*60;
+  let lo=S.Tamb-0.5,hi=S.Tamb+0.5;R.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])});
+  const pad=Math.max(0.8,(hi-lo)*0.2);lo-=pad;hi+=pad;
+  const rg=hi-lo,st=rg>40?10:rg>16?5:rg>8?2:rg>4?1:0.5;
+  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  return {W,H,tmax,lo,hi,st,X:t=>G.l+t/tmax*(W-G.l-G.r),Y:v=>G.t+(H-G.t-G.b)*(1-(v-lo)/(hi-lo)),
+    iX:px=>(px-G.l)/(W-G.l-G.r)*tmax,iY:py=>lo+(1-(py-G.t)/(H-G.t-G.b))*(hi-lo)};
+}
+function drawGraph(){
+  const cv=$('graph'),g=cv.getContext('2d'),sc=scales(),{W,H,tmax,lo,hi,st,X,Y}=sc;g.clearRect(0,0,W,H);
+  g.strokeStyle='#C9D6DA';g.lineWidth=1;g.fillStyle='#56666F';g.font='14px Arial';g.textAlign='right';
+  for(let v=lo;v<=hi+1e-9;v+=st){g.beginPath();g.moveTo(G.l,Y(v));g.lineTo(W-G.r,Y(v));g.stroke();g.fillText(v.toFixed(st<1?1:0),G.l-8,Y(v)+5)}
+  g.textAlign='center';for(let t=0;t<=tmax;t+=60){g.beginPath();g.moveTo(X(t),G.t);g.lineTo(X(t),H-G.b);g.strokeStyle='#E6EEF0';g.stroke();g.fillText(t,X(t),H-G.b+20)}
+  g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(G.l,G.t);g.lineTo(G.l,H-G.b);g.lineTo(W-G.r,H-G.b);g.stroke();
+  g.fillStyle='#1B2A3A';g.font='15px Arial';g.fillText('Time / s',G.l+(W-G.l-G.r)/2,H-12);
+  g.save();g.translate(18,G.t+(H-G.t-G.b)/2);g.rotate(-Math.PI/2);g.fillText('Temperature / °C',0,0);g.restore();
+  if(S.added){g.setLineDash([6,5]);g.strokeStyle='#888';g.lineWidth=1.5;g.beginPath();g.moveTo(X(S.tAdd),G.t);g.lineTo(X(S.tAdd),H-G.b);g.stroke();g.setLineDash([]);
+    g.fillStyle='#555';g.font='13px Arial';g.textAlign='left';g.fillText('solid added',X(S.tAdd)+5,G.t+14)}
+  if(S.lines){
+    [['a','#003088'],['b','#C45A1A']].forEach(([k,col])=>{const L=S.lines[k];
+      g.strokeStyle=col;g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(yAt(L,0)));g.lineTo(X(tmax),Y(yAt(L,tmax)));g.stroke();g.setLineDash([]);
+      g.lineWidth=3;g.beginPath();g.moveTo(X(L.x1),Y(L.y1));g.lineTo(X(L.x2),Y(L.y2));g.stroke();
+      [[L.x1,L.y1],[L.x2,L.y2]].forEach(p=>{g.fillStyle='#fff';g.beginPath();g.arc(X(p[0]),Y(p[1]),10,0,6.3);g.fill();g.lineWidth=3;g.stroke()})});
+    if(S.added){const y1=yAt(S.lines.a,S.tAdd),y2=yAt(S.lines.b,S.tAdd);g.strokeStyle='#222';g.lineWidth=2;
+      g.beginPath();g.moveTo(X(S.tAdd)+10,Y(y1));g.lineTo(X(S.tAdd)+10,Y(y2));g.stroke();
+      g.fillStyle='#222';g.font='bold 14px Arial';g.textAlign='left';g.fillText('ΔT = '+sfmt(y2-y1,1)+' K',X(S.tAdd)+16,(Y(y1)+Y(y2))/2+5)}}
+  g.fillStyle='#0B3C8F';S.readings.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,6.3);g.fill()});
+  $('gHint').innerHTML=(S.lines?'<b>Drag the round handles</b> at the ends of each line until it passes through its points. ':(S.done?'<b>Press Add my lines of best fit</b>: two lines with round handles will appear on the graph for you to drag. ':'When the readings are complete, press Add my lines of best fit: two lines with round handles will appear for you to drag. '))+'Each line is extended back to the moment the solid was added: the gap between the two lines at that time is the temperature change, corrected for heat exchanged while the solid dissolved.';
+  $('dtRead').textContent=S.lines&&S.added?('Temperature change at '+fmt(S.tAdd,0)+' s from your lines: '+sfmt(dTfrom(S.lines),1)+' K'):'';
+}
+// dragging
+(function(){
+  const cv=$('graph');
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{ if(!S.lines)return;const sc=scales(),[px,py]=pos(e);let best=null,bd=24;
+    for(const k of ['a','b'])for(const n of ['1','2']){const L=S.lines[k],d=Math.hypot(sc.X(L['x'+n])-px,sc.Y(L['y'+n])-py);if(d<bd){bd=d;best=[k,n]}}
+    if(best){S.drag=best;cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener('pointermove',e=>{ if(!S.drag)return;const sc=scales(),[px,py]=pos(e),[k,n]=S.drag,L=S.lines[k];
+    L['x'+n]=Math.max(0,Math.min(sc.tmax,sc.iX(px)));L['y'+n]=Math.max(sc.lo,Math.min(sc.hi,sc.iY(py)));
+    if(Math.abs(L.x1-L.x2)<5){L['x'+n]=n==='1'?L.x2-5:L.x1+5}});
+  const up=()=>{S.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+})();
+// ---------- generic calculation rows ----------
+function addRows(box,rows){
+  box.innerHTML='';
+  rows.forEach(rw=>{
+    const l=document.createElement('div');l.innerHTML=rw.lab;
+    const inp=document.createElement('input');inp.type='text';inp.size=10;inp.setAttribute('aria-label',rw.lab.replace(/<[^>]+>/g,''));
+    const b=document.createElement('button');b.textContent='Check';const s=document.createElement('button');s.textContent='Show answer';
+    const f=document.createElement('div');f.className='fb';
+    const done=()=>{inp.style.borderColor='#1E7B34';f.innerHTML='<span class="ok">✔ '+rw.show+(rw.unit||'')+'</span>';if(rw.final)rw.final()};
+    b.onclick=()=>{const v=parseFloat(inp.value.replace(/[−–]/g,'-'));
+      if(isNaN(v)){f.innerHTML='<span class="bad">Type a number first.</span>';return}
+      if(rw.signMsg&&Math.sign(v)!==Math.sign(rw.ans)&&Math.abs(Math.abs(v)-Math.abs(rw.ans))<=Math.abs(rw.ans)*rw.tol){f.innerHTML='<span class="bad">'+rw.signMsg+'</span>';return}
+      if(Math.abs(v-rw.ans)<=Math.abs(rw.ans)*rw.tol){inp.value=rw.show;done()}else f.innerHTML='<span class="bad">Not quite. Check your working, or press Show answer.</span>'};
+    s.onclick=()=>{inp.value=rw.show;done()};
+    box.append(l,inp,b,s,f)});
+}
+function reasonsHTML(list){return list.map(x=>`<label><input type="checkbox" data-c="${x[1]}"> ${x[0]}</label>`).join('')}
+function checkReasons(boxId,fbId){
+  const cbs=[...document.querySelectorAll('#'+boxId+' input')];let right=0,wrong=0,miss=0;
+  cbs.forEach(c=>{const should=c.dataset.c==='1';if(c.checked&&should)right++;else if(c.checked&&!should)wrong++;else if(!c.checked&&should)miss++;c.parentElement.style.color=c.checked?(should?'#1E7B34':'#9C0006'):''});
+  let m=`${right} correct`;if(wrong)m+=`, ${wrong} not a reason (marked red)`;if(miss)m+=`, ${miss} reason${miss>1?'s':''} still to find`;
+  $(fbId).innerHTML=(wrong===0&&miss===0?'<span class="ok">All correct. </span>':'')+m+'.';
+}
+function compareHTML(textId,barsId,mine,acc){
+  const diff=mine-acc,pc=Math.abs(diff)/Math.abs(acc)*100,mx=Math.max(Math.abs(mine),Math.abs(acc));
+  $(textId).innerHTML=`Your experimental value: <b>${sfmt(mine,1)} kJ mol⁻¹</b>. Accepted value: about <b>${sfmt(acc,1)} kJ mol⁻¹</b>. Your value is <b>${fmt(Math.abs(diff),1)} kJ mol⁻¹</b> (${fmt(pc,0)}%) ${Math.abs(mine)<Math.abs(acc)?'smaller':'larger'} in size than the accepted value.`;
+  $(barsId).innerHTML=`<div class="bar" style="width:${Math.max(8,Math.abs(mine)/mx*100)}%;background:#003088">Experiment: ${sfmt(mine,1)}</div><div class="bar" style="width:${Math.max(8,Math.abs(acc)/mx*100)}%;background:#7a8a92">Accepted: ${sfmt(acc,1)}</div>`;
+}
+// ---------- calculation for one experiment ----------
+function buildCalc(){
+  $('calcBox').style.display='';$('calcLocked').style.display='none';
+  const dT=S.locked,m=S.vol,q=m*C_W*Math.abs(dT),n=S.mass/E.Mr,dH=-(m*C_W*dT)/1000/n;S.calc={dT,q,n,dH};
+  $('dtLine').innerHTML=`Temperature change from your graph, Δ<i>T</i> = <b>${sfmt(dT,1)} K</b>${dT<0?' (the temperature fell)':' (the temperature rose)'}. Volume of water = ${m} cm³, so mass = ${m} g. Mass of ${E.formula} = ${fmt(S.mass,2)} g.`;
+  const rows=[
+   {id:'q',lab:`Heat energy transferred, <i>q</i> = ${m} × 4.2 × ${fmt(Math.abs(dT),1)} (J), ignoring the sign`,ans:q,tol:.015,show:sig(q,3)},
+   {id:'n',lab:`Moles of ${E.formula} = ${fmt(S.mass,2)} ÷ ${E.Mr} (mol)`,ans:n,tol:.02,show:sig(n,3)},
+   {id:'dh',lab:`Enthalpy change of solution, Δ<i>H</i> = <i>q</i> in kJ ÷ moles, with the correct sign (kJ mol⁻¹)`,ans:dH,tol:.02,show:fmt(dH,1),unit:' kJ mol⁻¹',final:finish,
+    signMsg:dT<0?'The size is right, but the temperature fell, so the dissolving is endothermic and the sign must be positive.':'The size is right, but the temperature rose, so the dissolving is exothermic and the sign must be negative.'}];
+  addRows($('calcRows'),rows);
+}
+function reasonsFor(mode){
+  const base=[['The cup, thermometer and stirrer also take in or give out some heat, which was not included in the calculation',1],['The solution is assumed to have the density and specific heat capacity of water, and the mass of the dissolved solid is ignored',1],['Heat is exchanged with the surroundings while the solid dissolves, and this is only partly corrected by drawing the lines',1],['The thermometer and the lines of best fit have uncertainty',1]];
+  if(mode==='A')base.push(['Anhydrous copper sulfate takes in water from the air, so the mass weighed contains some water',1],['The temperature rose, so the value should be positive',0],['The water was in excess, so the moles of water should be used instead',0]);
+  else base.push(['The temperature change is small, so the thermometer uncertainty is a large percentage of it',1],['The temperature fell, so the value should be negative',0],['The mass of the solid changes the enthalpy change per mole',0]);
+  return base;
+}
+function finish(){
+  const c=S.calc;$('compare').style.display='';S.logged=true;
+  compareHTML('cmpText','cmpBars',c.dH,E.dh);
+  if(!$('reasons').children.length)$('reasons').innerHTML=reasonsHTML(reasonsFor(S.mode));
+  if(!S.runAdded){S.runAdded=true;const k=runs.length+1;runs.push([k,S.mode==='A'?'A anhydrous':'B hydrated',S.vol,S.mass,c.n,c.dT,c.dH]);
+    results[S.mode]={dH:Math.round(c.dH*10)/10,dT:c.dT,run:k};}
+  $('runs').innerHTML=runs.map(r=>`<tr><td class="v">${r[0]}</td><td class="v">${r[1]}</td><td class="v">${r[2]}</td><td class="v">${fmt(r[3],2)}</td><td class="v">${sig(r[4],3)}</td><td class="v">${sfmt(r[5],1)}</td><td class="v">${sfmt(r[6],1)}</td></tr>`).join('');
+  const other=S.mode==='A'?'H':'A';
+  $('nextHint').textContent=results[other]?'You now have both results: the Hess’s law calculation is below.':'Now repeat the experiment with '+(S.mode==='A'?'hydrated':'anhydrous')+' copper sulfate: choose it in Experiment, then press Start again.';
+  if(results.A&&results.H)buildHess();
+}
+$('btnReasons').onclick=()=>checkReasons('reasons','reasonFb');
+$('btnHReasons').onclick=()=>checkReasons('hreasons','hreasonFb');
+// ---------- Hess's law ----------
+function buildHess(){
+  const a=results.A,h=results.H;
+  $('hessLocked').style.display='none';$('hessBox').style.display='';$('hessCompare').style.display='none';$('hreasons').innerHTML='';$('hreasonFb').textContent='';
+  $('h1txt').textContent='ΔH₁ = '+sfmt(a.dH,1)+' kJ mol⁻¹';
+  $('h2txt').textContent='ΔH₂ = '+sfmt(h.dH,1)+' kJ mol⁻¹';
+  $('hyTxt').textContent='ΔH hydration = ?';
+  $('hessUsed').innerHTML=`Using run ${a.run} (anhydrous, Δ<i>H</i><sub>1</sub> = ${sfmt(a.dH,1)} kJ mol⁻¹) and run ${h.run} (hydrated, Δ<i>H</i><sub>2</sub> = ${sfmt(h.dH,1)} kJ mol⁻¹). Do another run to replace either result.`;
+  const ans=Math.round((a.dH-h.dH)*10)/10;
+  addRows($('hessRows'),[{id:'hy',lab:`Enthalpy change of hydration, Δ<i>H</i> hydration = Δ<i>H</i><sub>1</sub> − Δ<i>H</i><sub>2</sub> = (${sfmt(a.dH,1)}) − (${sfmt(h.dH,1)}) (kJ mol⁻¹)`,ans,tol:.02,show:fmt(ans,1),unit:' kJ mol⁻¹',
+    signMsg:'The size is right, but forming the crystals from the anhydrous solid and water gives out heat, so the sign must be negative. Check which value you subtract.',
+    final:()=>{$('hyTxt').textContent='ΔH hydration = '+sfmt(ans,1)+' kJ mol⁻¹';$('hessCompare').style.display='';compareHTML('hcmpText','hcmpBars',ans,ACC_HYD);
+      if(!$('hreasons').children.length)$('hreasons').innerHTML=reasonsHTML([['The temperature change for the hydrated solid is small, so a small thermometer error is a large percentage of it',1],['Both experiments lose or gain heat from the cup and surroundings, so both values are affected',1],['The anhydrous solid takes in water from the air before it is weighed',1],['The two experiments used different masses and volumes, so Hess’s law does not apply',0],['The water was in excess, so the moles of water should be used instead',0],['Hess’s law only works if both experiments give exactly the same temperature change',0]])}}]);
+}
+// ---------- loop ----------
+function frame(now){
+  const dtReal=Math.min(.1,(now-last)/1000);last=now;
+  if(!paused){let sim=dtReal*speed;while(sim>1e-6){const d=Math.min(.1,sim);step(d);sim-=d}}
+  render();requestAnimationFrame(frame);
+}
+newRun();requestAnimationFrame(frame);
+window.__sim={get S(){return S},get results(){return results},speedSet:v=>{speed=v},bestFit,ACC_HYD};
+</script></body></html>

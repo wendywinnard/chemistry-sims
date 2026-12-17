@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate of reaction: magnesium and hydrochloric acid</title>
+<style>
+:root{--navy:#003088;--ink:#1B2A3A;--mute:#56666F;--line:#C9D6DA;--soft:#E6ECF7;--red:#C00000;--green:#1E7B34}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff}
+header{background:linear-gradient(90deg,#003088,#1F4DAA);color:#fff;padding:10px 16px}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;font-size:13px;opacity:.92}
+main{max-width:1180px;margin:0 auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--navy)}
+#caption{border:1px solid var(--navy);border-radius:6px;background:#F5F8FD;padding:9px 12px;font-size:15px;min-height:52px;margin-top:8px}
+#warn{color:#9C0006;font-weight:bold;font-size:13px;min-height:18px;margin-top:4px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+button{font:inherit;font-size:13px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;padding:6px 10px;cursor:pointer}
+button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--navy);color:#fff}button.primary:hover{background:#00246A}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}
+.row label{font-size:13px}
+select,input[type=text]{font:inherit;font-size:13px;padding:4px 6px;border:1px solid var(--line);border-radius:5px}
+table.data{border-collapse:collapse;width:100%;font-size:13px}
+table.data td,table.data th{border:1px solid #333;padding:3px 6px}
+table.data th{background:#f1f6f7;text-align:center}
+table.data td.v{text-align:center;color:var(--red);font-weight:bold}
+ol.steps{margin:0;padding-left:20px;font-size:13px;line-height:1.55}
+ol.steps li.done{color:var(--green)}ol.steps li.done::marker{content:"\2713  "}
+ol.steps li.now{font-weight:bold;color:var(--navy)}
+canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;touch-action:none}
+.calc{display:grid;grid-template-columns:1fr auto auto auto;gap:6px 8px;align-items:center;font-size:14px}
+.calc .fb{grid-column:1/-1;font-size:13px;margin:-2px 0 4px}
+.ok{color:var(--green)}.bad{color:#9C0006}
+.bars .bar{height:22px;border-radius:4px;color:#fff;font-size:12px;line-height:22px;padding:0 8px;margin:4px 0;white-space:nowrap;overflow:hidden}
+.wide{grid-column:1/-1}.small{font-size:12px;color:var(--mute)}
+.reasons label{display:block;font-size:14px;margin:4px 0}
+.eq{font-size:14px;margin:4px 0 8px}
+.rec{font-size:13px;margin:6px 0 8px;line-height:1.5}
+</style></head><body>
+<header><h1>Rate of reaction: magnesium and hydrochloric acid</h1><p>Collect hydrogen in a gas syringe at room temperature (21 &deg;C), draw a tangent at t = 0 to find the initial rate, then see how the rate depends on the concentration of the acid.</p></header>
+<main>
+<section class="card">
+<h2>Laboratory bench</h2>
+<svg id="svg" viewBox="0 0 660 400" width="100%" role="img" aria-label="Conical flask connected to a gas syringe">
+ <defs><clipPath id="flaskClip"><path d="M196 140 L196 198 Q196 208 191 220 L155 316 Q149 334 168 334 L252 334 Q271 334 265 316 L229 220 Q224 208 224 198 L224 140 Z"/></clipPath></defs>
+ <rect width="660" height="400" fill="#fff"/>
+ <text x="30" y="40" font-size="15" fill="#C00000">magnesium + hydrochloric acid, 21 &deg;C</text>
+ <text id="volBig" x="30" y="86" font-size="40" fill="#C00000"></text>
+ <g><rect x="500" y="24" width="120" height="44" rx="6" fill="#222"/><text id="clock" x="560" y="56" font-size="26" text-anchor="middle" fill="#9fe870" font-family="'Courier New',monospace">00:00</text><text x="560" y="82" font-size="10" text-anchor="middle" fill="#666">stopwatch</text></g>
+ <rect x="22" y="358" width="616" height="8" fill="#555"/>
+ 
+ <!-- flask -->
+ <g transform="translate(0,22)">
+ <path d="M196 140 L196 198 Q196 208 191 220 L155 316 Q149 334 168 334 L252 334 Q271 334 265 316 L229 220 Q224 208 224 198 L224 140 Z" fill="rgba(255,255,255,.6)" stroke="#6d8ea3" stroke-width="2.5" stroke-linejoin="round"/>
+ <g clip-path="url(#flaskClip)">
+  <rect id="acid" x="140" y="292" width="140" height="43" fill="rgba(190,225,240,.45)" opacity="0"/>
+  <g id="bub"></g>
+ </g>
+ <rect id="mgR" x="197" y="322" width="36" height="3.6" rx="1" fill="#9aa0a6" stroke="#6c7278" stroke-width=".6" opacity="0"/>
+ <g id="bungG"><path d="M190 128 L230 128 L224 153 L196 153 Z" fill="#b5651d" stroke="#7d4410" stroke-width="1.5" stroke-linejoin="round"/></g>
+ </g>
+ <!-- delivery tube -->
+ <g id="tube" opacity="0" fill="none" stroke-linejoin="round" stroke-linecap="butt"><path id="tubeA" d="M210 186 L210 100 L420 100 L420 170 L430 170" stroke="#7a8c99" stroke-width="5"/><path id="tubeB" d="M210 186 L210 100 L420 100 L420 170 L430 170" stroke="#eef4f7" stroke-width="2.4"/></g>
+ <!-- syringe -->
+ <g id="syr">
+  <rect x="428" y="166" width="12" height="8" fill="#9aa6ad" stroke="#6c7a82"/>
+  <rect id="gasFill" x="440" y="152" width="0" height="36" fill="rgba(210,230,250,.75)"/>
+  <rect x="440" y="152" width="100" height="36" rx="3" fill="none" stroke="#4f6070" stroke-width="2"/>
+  <rect x="540" y="146" width="5" height="48" rx="1" fill="#9aa6ad" stroke="#6c7a82"/>
+  <g id="ticks" stroke="#4f6070" stroke-width="1"></g>
+  <g id="plunger"><rect id="piston" x="436" y="154" width="8" height="32" fill="#555"/><line id="rod" x1="440" y1="170" x2="552" y2="170" stroke="#777" stroke-width="5"/><rect id="handle" x="552" y="157" width="7" height="26" rx="2" fill="#555"/></g>
+ </g>
+ <g font-size="10" fill="#222">
+  <text x="112" y="158" text-anchor="end">bung</text><line x1="116" y1="155" x2="190" y2="157" stroke="#333"/>
+  <text x="112" y="240" text-anchor="end">conical flask</text><line x1="116" y1="237" x2="186" y2="237" stroke="#333"/>
+  <text x="112" y="324" text-anchor="end">hydrochloric acid</text><line x1="116" y1="321" x2="176" y2="326" stroke="#333"/>
+  <text x="112" y="348" text-anchor="end">magnesium ribbon</text><line x1="116" y1="345" x2="196" y2="346" stroke="#333"/>
+  <text x="300" y="92">delivery tube</text>
+  <text x="490" y="140" text-anchor="middle">gas syringe</text>
+  <text x="490" y="222" text-anchor="middle" id="syrTxt" font-size="12" fill="#C00000"></text>
+ </g>
+</svg>
+<div id="caption"></div><div id="warn"></div>
+<div class="row"><span class="small">Simulation speed:</span>
+ <button data-sp="1">&times;1</button><button data-sp="5">&times;5</button><button data-sp="20">&times;20</button><button id="pauseBtn">Pause</button></div>
+</section>
+
+<section style="display:grid;gap:12px;align-content:start">
+ <div class="card"><h2>Controls</h2>
+  <div class="eq">Mg(s) + 2HCl(aq) &rarr; MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g)</div>
+  <div class="row"><label for="conc">Concentration of HCl:</label><select id="conc"><option>0.2</option><option>0.4</option><option>0.6</option><option>0.8</option><option selected>1.0</option><option>1.5</option><option>2.0</option></select> mol dm<sup>&minus;3</sup></div>
+  <div class="row"><button id="btnMeasure" class="primary">Measure 25 cm&sup3; of acid into flask</button></div>
+  <div class="row"><button id="btnConnect">Connect gas syringe</button><button id="btnMg" class="primary">Add magnesium and start stopwatch</button></div>
+  <div class="row"><button id="btnNew">Start again</button></div>
+  <div class="small">Magnesium ribbon: 0.050 g each time. Room temperature is 21 &deg;C (294 K).</div>
+ </div>
+ <div class="card"><h2>Method</h2><ol class="steps" id="steps"></ol></div>
+ <div class="card"><h2>Results</h2><div class="rec" id="rec">&nbsp;</div>
+  <table class="data"><thead><tr><th>Time / s</th><th>Gas volume / cm&sup3;</th></tr></thead><tbody id="tbl"></tbody></table></div>
+</section>
+
+<section class="card wide"><h2>Graph and tangent</h2>
+ <canvas id="graph" width="1000" height="460" aria-label="Gas volume against time"></canvas>
+ <div class="row"><button id="btnCurve">Draw smooth curve</button><button id="btnTang" class="primary">Add my tangent</button><button id="btnAuto">Show me the tangent</button><button id="btnUse" class="primary">Use my tangent</button>
+  <span id="dtRead" class="small"></span></div>
+ <div id="lineFb" style="font-size:14px"></div>
+ <p class="small" id="gHint"></p>
+</section>
+
+<section class="card wide"><h2>Calculation</h2><div id="calcLocked" class="small">Finish the readings and use your tangent to unlock the calculation.</div>
+ <div id="calcBox" style="display:none">
+  <p id="dtLine" style="font-size:14px"></p>
+  <div class="calc" id="calcRows"></div>
+  <details id="ext" style="margin-top:14px"><summary><b>Extension: use <i>pV</i> = <i>nRT</i> to find the maximum volume of hydrogen</b></summary>
+   <p class="small">Mg(s) + 2HCl(aq) &rarr; MgCl<sub>2</sub>(aq) + H<sub>2</sub>(g). The experiment is at room temperature, 21 &deg;C = 294 K, and 101 325 Pa. <i>R</i> = 8.314 J K<sup>&minus;1</sup> mol<sup>&minus;1</sup>. <i>A</i><sub>r</sub>: Mg = 24.3. 0.050 g of magnesium and 25 cm&sup3; of acid were used.</p>
+   <div class="calc" id="extRows"></div><div id="extFb" style="font-size:14px"></div></details>
+  <div id="compare" style="display:none">
+   <h2 style="margin-top:14px">Check your tangent</h2>
+   <div id="cmpText"></div><div class="bars" id="cmpBars"></div>
+   <p style="margin:10px 0 4px"><b>Why might your initial rate differ from the best value?</b> Tick every reason that applies.</p>
+   <div class="reasons" id="reasons"></div>
+   <div class="row"><button id="btnReasons" class="primary">Check my reasons</button></div><div id="reasonFb" style="font-size:14px"></div>
+   <p class="small" id="nextHint"></p>
+  </div></div></section>
+
+<section class="card wide"><h2>Initial rate and concentration</h2>
+ <div id="orderLocked" class="small">Complete runs at three or more different concentrations. Then this section unlocks.</div>
+ <div id="orderBox" style="display:none">
+  <canvas id="graph2" width="1000" height="320" aria-label="Initial rate against concentration"></canvas>
+  <p id="gradTxt" style="font-size:14px"></p>
+  <div class="row"><label for="orderSel"><b>What is the order of reaction with respect to HCl?</b></label>
+   <select id="orderSel"><option value="">Choose...</option><option value="0">Zero order</option><option value="1">First order</option><option value="2">Second order</option></select>
+   <button id="btnOrder" class="primary">Check</button></div>
+  <div id="orderFb" style="font-size:14px"></div>
+ </div></section>
+
+<section class="card wide"><h2>Your runs</h2>
+ <table class="data"><thead><tr><th>Run</th><th>[HCl] / mol dm<sup>&minus;3</sup></th><th>Initial rate from your tangent / cm&sup3; s<sup>&minus;1</sup></th><th>Volume collected / cm&sup3;</th></tr></thead><tbody id="runs"><tr><td class="v" colspan="4">&nbsp;</td></tr></tbody></table>
+ <p class="small">The latest result for each concentration is used in the graph above. Try 0.2, 0.4, 1.0 and 2.0 mol dm<sup>&minus;3</sup>: what happens to the initial rate each time the concentration doubles?</p>
+ <p class="small">Safety (real practical): wear eye protection. Hydrogen is flammable, so keep naked flames away from the gas syringe.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R_GAS=8.314,TEMP=294.15,PRES=101325,VM=R_GAS*TEMP/PRES*1e6 /* cm3 per mol of gas at 294 K */,AR_MG=24.3,MG_MASS=0.050,ACID_VOL=25,KK=0.0159 /* rate constant, per s per mol dm-3 */;
+const NMG0=MG_MASS/AR_MG, VMAX=NMG0*VM;
+let S, speed=5, paused=false, last=performance.now(), runs=[], results={}, flick=0, orderDone=false;
+const rnd=(a,b)=>a+Math.random()*(b-a), fmt=(x,d)=>(+x).toFixed(d);
+function sig(x,n){return x===0?'0':String(+(+x).toPrecision(n))}
+function newRun(){
+  S={conc:+$('conc').value,measured:false,connected:false,adding:false,running:false,t:0,nMg:NMG0,V:0,readings:[],nextRec:0,tFull:null,zAnim:0,done:false,curve:false,tang:null,drag:null,locked:null,logged:false,runAdded:false};
+  $('conc').disabled=false;
+  $('calcBox').style.display='none';$('calcLocked').style.display='';$('compare').style.display='none';$('lineFb').textContent='';$('dtRead').textContent='';warn('');
+  $('reasons').innerHTML='';$('reasonFb').textContent='';
+}
+function warn(m){$('warn').textContent=m}
+// ---------- actions ----------
+$('btnMeasure').onclick=()=>{ if(S.measured)return warn('The acid is already in the flask. Press Start again to change it.');
+  S.conc=+$('conc').value;S.measured=true;$('conc').disabled=true;warn('');};
+$('btnConnect').onclick=()=>{ if(!S.measured)return warn('Measure the acid into the flask first.'); S.connected=true;warn('');};
+$('btnMg').onclick=()=>{ if(!S.measured)return warn('Measure the acid into the flask first.'); if(!S.connected)return warn('Connect the gas syringe first, so that no gas is lost.');
+  if(S.adding)return; S.adding=true;warn('');};
+$('btnNew').onclick=()=>newRun();
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp});
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause'};
+// ---------- physics ----------
+function step(dt){
+  if(!S.running)return;
+  S.t+=dt;
+  const nH=Math.max(0,S.conc*ACID_VOL/1000-2*(NMG0-S.nMg)),cH=nH/(ACID_VOL/1000),surf=Math.pow(Math.max(S.nMg,0)/NMG0,2/3);
+  let dn=KK*NMG0*cH*surf*dt;dn=Math.min(dn,S.nMg,nH/2);S.nMg-=dn;S.V=(NMG0-S.nMg)*VM;
+  while(S.t>=S.nextRec&&!S.done){
+    S.readings.push([S.nextRec,S.nextRec===0?0:Math.round(Math.max(0,S.V+rnd(-.3,.3))*2)/2]);S.nextRec+=10;
+  }
+  if(S.tFull==null&&S.V>=0.99*VMAX)S.tFull=S.t;
+  if(S.t>=300||(S.tFull!=null&&S.t>=S.tFull+20)){S.done=true;S.running=false}
+}
+const trueRate=()=>KK*S.conc*VMAX; // cm3 per s at t = 0
+// ---------- tangent ----------
+function yAt(L,t){return L.y1+(L.y2-L.y1)/(L.x2-L.x1)*(t-L.x1)}
+function slopeOf(L){return (L.y2-L.y1)/(L.x2-L.x1)}
+$('btnCurve').onclick=()=>{ if(!S.done)return warn('Finish the readings first.'); S.curve=!S.curve;warn('');};
+$('btnTang').onclick=()=>{ if(!S.done)return warn('Finish the readings first: the experiment must be complete.');
+  const sc=scales(),r0=trueRate(),x2=Math.round(sc.tmax*0.3/sc.xs)*sc.xs;S.tang={x1:0,y1:0,x2,y2:Math.round(Math.min(sc.hi*0.9,0.45*r0*x2)/sc.ys)*sc.ys};warn('');};
+$('btnAuto').onclick=()=>{ if(!S.done)return warn('Finish the readings first.');
+  const sc=scales(),r0=trueRate(),x2=Math.min(sc.tmax,Math.max(sc.xs,Math.round(0.6*sc.hi/r0/sc.xs)*sc.xs));S.tang={x1:0,y1:0,x2,y2:Math.round(r0*x2/sc.ys)*sc.ys};warn('');};
+$('btnUse').onclick=()=>{
+  if(!S.tang)return warn('Add your tangent first.');
+  const L=S.tang;L.x1=Math.round(L.x1);L.x2=Math.round(L.x2);L.y1=Math.round(L.y1*10)/10;L.y2=Math.round(L.y2*10)/10;
+  if(L.x2===L.x1)return warn('Drag the handles apart so that the line has a gradient.');
+  const s=slopeOf(L),r0=trueRate(),y0=yAt(L,0);S.locked=Math.round(s*1000)/1000;
+  const good=Math.abs(s-r0)<=Math.max(0.04,r0*0.12),origin=Math.abs(y0)<=1.5;
+  S.lineGood=good;S.lineOrigin=origin;
+  $('lineFb').innerHTML='<span class="ok">Tangent saved.</span> Now read the coordinates of the two ends of your line from the gridlines and calculate its gradient in the calculation box below.';
+  buildCalc();warn('');};
+// ---------- drawing ----------
+(function(){let h='';for(let v=0;v<=100;v+=10){const x=440+v;h+=`<line x1="${x}" y1="152" x2="${x}" y2="${v%20===0?162:158}"/>`;if(v%20===0)h+=`<text x="${x}" y="200" font-size="9" text-anchor="middle" fill="#222" stroke="none">${v}</text>`}$('ticks').innerHTML=h})();
+function render(){
+  flick++;
+  // adding the magnesium
+  if(S.adding&&!S.running&&!S.done){S.zAnim=Math.min(1,S.zAnim+0.02);if(S.zAnim>=1){S.running=true;S.t=0}}
+  const z=S.zAnim,lift=(z>0&&z<1)?Math.sin(Math.PI*z)*26:0;
+  $('bungG').setAttribute('transform',`translate(0,${-lift})`);
+  const td=`M210 ${186-lift} L210 100 L420 100 L420 170 L430 170`;$('tubeA').setAttribute('d',td);$('tubeB').setAttribute('d',td);
+  $('acid').setAttribute('opacity',S.measured?1:0);
+  const mgS=Math.max(0.04,Math.pow(Math.max(S.nMg,0)/NMG0,0.5));
+  const mg=$('mgR');mg.setAttribute('opacity',S.adding?1:0);
+  if(z<1){mg.setAttribute('y',140+z*182);mg.setAttribute('width',36);mg.setAttribute('x',197)}else{mg.setAttribute('y',322);mg.setAttribute('width',36*mgS);mg.setAttribute('x',197+(36-36*mgS)/2)}
+  $('tube').setAttribute('opacity',S.connected?1:0);
+  const Vr=Math.round(S.V*2)/2,px=440+Vr;
+  $('gasFill').setAttribute('width',Math.max(0,Vr));
+  $('piston').setAttribute('x',px-4);$('rod').setAttribute('x1',px);$('rod').setAttribute('x2',px+112);$('handle').setAttribute('x',px+112);
+  $('volBig').textContent=S.connected?fmt(Vr,1)+' cm³':'';
+  $('syrTxt').textContent=S.connected?'reads '+fmt(Vr,1)+' cm³':'';
+  const m=Math.floor(S.t/60),s=Math.floor(S.t%60);$('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  // bubbles from the magnesium
+  let rate=0;if(S.running){const nH=Math.max(0,S.conc*ACID_VOL/1000-2*(NMG0-S.nMg));rate=KK*NMG0*(nH/(ACID_VOL/1000))*Math.pow(Math.max(S.nMg,0)/NMG0,2/3)*VM}
+  const nb=S.running?Math.min(22,Math.round(rate/0.1)):0;let b='';
+  for(let i=0;i<nb;i++){const yy=322-((flick*1.6+i*13)%34),xx=202+((i*29)%28);b+=`<circle cx="${xx}" cy="${yy}" r="${1.6+(i%3)*0.5}" fill="rgba(255,255,255,.85)" stroke="#8fb4c8" stroke-width=".6"/>`}
+  $('bub').innerHTML=b;
+  updateUI();
+}
+const distinct=()=>Object.keys(results).length;
+function updateUI(){
+  const R=S.readings,steps=[['Measure 25 cm³ of hydrochloric acid into the conical flask',S.measured],['Connect the gas syringe and check that it reads 0 cm³',S.connected],['Add the magnesium ribbon, replace the bung and start the stopwatch',S.running||S.done],
+   ['Record the gas volume every 10 s until the reaction is complete or 5 minutes have passed',S.done],['Draw a tangent to the curve at t = 0 using the gridlines',S.locked!=null],['Read the coordinates and calculate the gradient, the initial rate',!!S.logged],
+   ['Repeat with at least three different concentrations',distinct()>=3],['Plot initial rate against concentration and decide the order',orderDone]];
+  const cur=steps.findIndex(s=>!s[1]);
+  $('steps').innerHTML=steps.map((s,i)=>`<li class="${s[1]?'done':(i===cur?'now':'')}">${s[0]}</li>`).join('');
+  const caps=['Choose the concentration of hydrochloric acid, then measure 25 cm³ into the conical flask. The room is at 21 \u00B0C (294 K).',
+   'Connect the gas syringe to the flask with the delivery tube. The plunger should read 0 cm³.',
+   'Add 0.050 g of magnesium ribbon, put the bung in firmly and start the stopwatch at once.',
+   'The gas volume is read from the syringe every 10 seconds. The plunger moves more slowly as the acid is used up and the magnesium gets smaller.',
+   S.tang?'Drag the handles until the line touches the curve at the origin and follows its direction there, then press <b>Use my tangent</b>.':'The readings are complete. Draw a tangent to the curve at t = 0, when the acid is most concentrated and the magnesium is biggest. Its gradient is the initial rate.',
+   'Read the coordinates of the two ends of your line from the gridlines and calculate its gradient. This is the initial rate.',
+   'Press Start again, choose a different concentration and repeat. You need at least three different concentrations.',
+   'Use your initial rates to see how the rate depends on the concentration, below, and decide the order of reaction.'];
+  let c=cur<0?7:cur;$('caption').innerHTML=caps[c];
+  $('tbl').innerHTML=R.map(p=>`<tr><td class="v">${p[0]}</td><td class="v">${fmt(p[1],1)}</td></tr>`).join('')||'<tr><td class="v">&nbsp;</td><td class="v"></td></tr>';
+  $('rec').innerHTML=(S.measured?`Hydrochloric acid: <b>25 cm³</b> of <b>${fmt(S.conc,1)} mol dm⁻³</b>`:'')+(S.adding?'<br>Magnesium ribbon: <b>0.050 g</b>':'')+(S.connected?'<br>Room temperature: <b>21 \u00B0C (294 K)</b>':'')||'&nbsp;';
+  $('btnCurve').textContent=S.curve?'Hide smooth curve':'Draw smooth curve';
+  drawGraph();
+}
+// graph
+const G={l:70,r:20,t:20,b:56};
+function scales(){
+  const cv=$('graph'),W=cv.width,H=cv.height,R=S.readings;
+  const lastT=R.length?R[R.length-1][0]:0,tmax=Math.max(60,Math.ceil((lastT+20)/30)*30),lo=0,hi=60;
+  const xs=tmax>180?10:5,xm=tmax>180?60:tmax>90?30:10,ys=2;
+  return {W,H,tmax,lo,hi,xs,xm,ys,X:t=>G.l+t/tmax*(W-G.l-G.r),Y:v=>G.t+(H-G.t-G.b)*(1-(v-lo)/(hi-lo)),
+    iX:px=>(px-G.l)/(W-G.l-G.r)*tmax,iY:py=>lo+(1-(py-G.t)/(H-G.t-G.b))*(hi-lo)};
+}
+function drawGraph(){
+  const cv=$('graph'),g=cv.getContext('2d'),sc=scales(),{W,H,tmax,lo,hi,X,Y}=sc;g.clearRect(0,0,W,H);
+  g.fillStyle='#56666F';g.font='14px Arial';g.textAlign='right';
+  for(let v=lo;v<=hi+1e-9;v+=sc.ys){const mj=v%10===0;g.beginPath();g.moveTo(G.l,Y(v));g.lineTo(W-G.r,Y(v));g.strokeStyle=mj?'#9FB3BA':'#D9E5E8';g.lineWidth=mj?1.2:0.7;g.stroke();if(mj)g.fillText(v,G.l-8,Y(v)+5)}
+  g.textAlign='center';for(let t=0;t<=tmax+1e-9;t+=sc.xs){const mj=t%sc.xm===0;g.beginPath();g.moveTo(X(t),G.t);g.lineTo(X(t),H-G.b);g.strokeStyle=mj?'#9FB3BA':'#D9E5E8';g.lineWidth=mj?1.2:0.7;g.stroke();if(mj)g.fillText(t,X(t),H-G.b+20)}
+  g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(G.l,G.t);g.lineTo(G.l,H-G.b);g.lineTo(W-G.r,H-G.b);g.stroke();
+  g.fillStyle='#1B2A3A';g.font='15px Arial';g.fillText('Time / s',G.l+(W-G.l-G.r)/2,H-12);
+  g.save();g.translate(18,G.t+(H-G.t-G.b)/2);g.rotate(-Math.PI/2);g.fillText('Volume of hydrogen / cm³',0,0);g.restore();
+  const P=S.readings;
+  if(S.curve&&P.length>2){g.strokeStyle='#7a8a92';g.lineWidth=2;g.beginPath();g.moveTo(X(P[0][0]),Y(P[0][1]));
+    for(let i=1;i<P.length-1;i++){const mx=(X(P[i][0])+X(P[i+1][0]))/2,my=(Y(P[i][1])+Y(P[i+1][1]))/2;g.quadraticCurveTo(X(P[i][0]),Y(P[i][1]),mx,my)}
+    g.lineTo(X(P[P.length-1][0]),Y(P[P.length-1][1]));g.stroke()}
+  if(S.tang){
+    const L=S.tang;g.save();g.beginPath();g.rect(G.l,G.t,W-G.l-G.r,H-G.t-G.b);g.clip();
+    g.strokeStyle='#C45A1A';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(0),Y(yAt(L,0)));g.lineTo(X(tmax),Y(yAt(L,tmax)));g.stroke();g.setLineDash([]);g.restore();
+    g.strokeStyle='#C45A1A';g.lineWidth=3;g.beginPath();g.moveTo(X(L.x1),Y(L.y1));g.lineTo(X(L.x2),Y(L.y2));g.stroke();
+    [[L.x1,L.y1],[L.x2,L.y2]].forEach(p=>{g.fillStyle='#fff';g.beginPath();g.arc(X(p[0]),Y(p[1]),10,0,6.3);g.fill();g.lineWidth=3;g.stroke()})}
+  g.fillStyle='#0B3C8F';P.forEach(p=>{g.beginPath();g.arc(X(p[0]),Y(p[1]),5,0,6.3);g.fill()});
+  $('gHint').innerHTML=(S.tang?'<b>Drag the round handles</b> at the ends of the line: they snap to the crossings of the gridlines. The tangent touches the curve at the origin and has the same direction as the curve there. Then read the coordinates of the two ends from the grid. ':(S.done?'<b>Press Add my tangent</b>: a line with round handles will appear on the graph for you to drag. Draw smooth curve joins the points to help you. ':'When the readings are complete, press Add my tangent: a line with round handles will appear for you to drag. '))+'The gradient of the tangent at t = 0 is the initial rate, in cm³ per second.';
+  $('dtRead').textContent='';
+}
+// dragging
+(function(){
+  const cv=$('graph');
+  const pos=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{ if(!S.tang)return;const sc=scales(),[px,py]=pos(e);let best=null,bd=24;
+    for(const n of ['1','2']){const L=S.tang,d=Math.hypot(sc.X(L['x'+n])-px,sc.Y(L['y'+n])-py);if(d<bd){bd=d;best=n}}
+    if(best){S.drag=best;cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener('pointermove',e=>{ if(!S.drag)return;const sc=scales(),[px,py]=pos(e),n=S.drag,L=S.tang;
+    const sn=(v,st)=>Math.round(v/st)*st;
+    L['x'+n]=Math.max(0,Math.min(sc.tmax,sn(sc.iX(px),sc.xs)));L['y'+n]=Math.max(sc.lo,Math.min(sc.hi,sn(sc.iY(py),sc.ys)));
+    if(L.x1===L.x2){L['x'+n]=n==='1'?(L.x2>0?L.x2-sc.xs:L.x2+sc.xs):(L.x1+sc.xs<=sc.tmax?L.x1+sc.xs:L.x1-sc.xs)}});
+  const up=()=>{S.drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+})();
+// ---------- calculation rows ----------
+function addRows(box,rows){
+  box.innerHTML='';
+  rows.forEach(rw=>{
+    const l=document.createElement('div');l.innerHTML=rw.lab;
+    const inp=document.createElement('input');inp.type='text';inp.size=10;inp.setAttribute('aria-label',rw.lab.replace(/<[^>]+>/g,''));
+    const b=document.createElement('button');b.textContent='Check';const s=document.createElement('button');s.textContent='Show answer';
+    const f=document.createElement('div');f.className='fb';
+    const done=()=>{inp.style.borderColor='#1E7B34';f.innerHTML='<span class="ok">✔ '+rw.show+(rw.unit||'')+'</span>';if(rw.final)rw.final()};
+    b.onclick=()=>{const v=parseFloat(inp.value.replace(/[−–]/g,'-'));
+      if(isNaN(v)){f.innerHTML='<span class="bad">Type a number first.</span>';return}
+      if(Math.abs(v-rw.ans)<=Math.abs(rw.ans)*rw.tol){inp.value=rw.show;done()}else f.innerHTML='<span class="bad">Not quite. Check your working, or press Show answer.</span>'};
+    s.onclick=()=>{inp.value=rw.show;done()};
+    box.append(l,inp,b,s,f)});
+}
+function reasonsHTML(list){return list.map(x=>`<label><input type="checkbox" data-c="${x[1]}"> ${x[0]}</label>`).join('')}
+$('btnReasons').onclick=()=>{
+  const cbs=[...document.querySelectorAll('#reasons input')];let right=0,wrong=0,miss=0;
+  cbs.forEach(c=>{const should=c.dataset.c==='1';if(c.checked&&should)right++;else if(c.checked&&!should)wrong++;else if(!c.checked&&should)miss++;c.parentElement.style.color=c.checked?(should?'#1E7B34':'#9C0006'):''});
+  let m=`${right} correct`;if(wrong)m+=`, ${wrong} not a reason (marked red)`;if(miss)m+=`, ${miss} reason${miss>1?'s':''} still to find`;
+  $('reasonFb').innerHTML=(wrong===0&&miss===0?'<span class="ok">All correct. </span>':'')+m+'.';};
+function buildCalc(){
+  $('calcBox').style.display='';$('calcLocked').style.display='none';
+  const s=S.locked,vm=VM/1000,nHCl=S.conc*ACID_VOL/1000;
+  S.calc={rate:s};
+  $('dtLine').innerHTML=`Concentration of HCl = ${fmt(S.conc,1)} mol dm⁻³. Each end of your line sits on a crossing of the gridlines: read its time (x axis) and volume (y axis), then work out the gradient.`;
+  addRows($('calcRows'),[
+   {lab:'Initial rate = gradient = rise ÷ run = (<i>V</i><sub>2</sub> − <i>V</i><sub>1</sub>) ÷ (<i>t</i><sub>2</sub> − <i>t</i><sub>1</sub>) (cm³ s⁻¹)',ans:s,tol:.03,show:fmt(s,3),unit:' cm³ s⁻¹',final:finish}]);
+  addRows($('extRows'),[
+   {lab:'Volume of 1 mol of gas at 294 K, <i>V</i> = <i>RT</i> ÷ <i>p</i> (dm³)',ans:vm,tol:.01,show:fmt(vm,2),unit:' dm\u00B3 mol\u207B\u00B9'},
+   {lab:'Amount of magnesium = 0.050 ÷ 24.3 (mol)',ans:NMG0,tol:.02,show:sig(NMG0,3),unit:' mol'},
+   {lab:`Maximum volume of hydrogen = amount of Mg × ${fmt(vm,2)} × 1000 (cm³)`,ans:VMAX,tol:.02,show:fmt(VMAX,1),unit:' cm\u00B3',final:()=>{$('extFb').innerHTML=`You collected <b>${fmt(S.V,1)} cm³</b>; the maximum expected is <b>${fmt(VMAX,1)} cm³</b>${S.tFull!=null?', so all of the magnesium reacted.':'. The reaction was not finished after 5 minutes.'}`}},
+   {lab:`Amount of HCl in the flask = ${fmt(S.conc,1)} × 25 ÷ 1000 (mol). Is this at least 2 × amount of Mg (${sig(2*NMG0,3)} mol)?`,ans:nHCl,tol:.02,show:sig(nHCl,3),unit:' mol',final:()=>{}}]);
+}
+function finish(){
+  const r=S.locked,r0=trueRate();$('compare').style.display='';S.logged=true;
+  const diff=(r-r0)/r0*100,mx=Math.max(r,r0);
+  const note=(S.lineOrigin===false?' Your line did not pass through the origin (0, 0): the initial rate is the gradient at t = 0.':'');
+  $('cmpText').innerHTML=`Your initial rate: <b>${fmt(r,2)} cm³ s⁻¹</b>. A very good tangent gives about <b>${fmt(r0,2)} cm³ s⁻¹</b>. Your value is <b>${fmt(Math.abs(diff),0)}%</b> ${diff<0?'smaller':'larger'}.${S.lineGood===false?' Check that the line touches the curve at the origin and follows its direction there, or press Show me the tangent.':' A good tangent.'}${note}`;
+  $('cmpBars').innerHTML=`<div class="bar" style="width:${Math.max(8,r/mx*100)}%;background:#003088">Your tangent: ${fmt(r,2)}</div><div class="bar" style="width:${Math.max(8,r0/mx*100)}%;background:#7a8a92">Best value: ${fmt(r0,2)}</div>`;
+  if(!$('reasons').children.length)$('reasons').innerHTML=reasonsHTML([['The curve has only a few points near t = 0, so the tangent is hard to place',1],['The gas syringe is read to the nearest 0.5 cm³, so every point has uncertainty',1],['A tangent drawn by eye is difficult to judge, and a small change of angle changes the gradient',1],['The line may not pass exactly through the origin',1],['The stopwatch ran faster at the start of the reaction',0],['The gridlines on the graph make it impossible to measure a gradient',0]]);
+  if(!S.runAdded){S.runAdded=true;const k=runs.length+1;runs.push([k,S.conc,r,VMAX,S.V]);results[String(S.conc)]={conc:S.conc,rate:r,run:k};}
+  $('runs').innerHTML=runs.map(q=>`<tr><td class="v">${q[0]}</td><td class="v">${fmt(q[1],1)}</td><td class="v">${fmt(q[2],2)}</td><td class="v">${fmt(q[4],1)}</td></tr>`).join('');
+  $('nextHint').textContent=distinct()>=3?'You have three or more concentrations: the graph of rate against concentration is below.':'Press Start again, choose a different concentration and repeat. You have '+distinct()+' of the 3 different concentrations you need.';
+  updateOrder();
+}
+// ---------- rate against concentration ----------
+function updateOrder(){
+  if(distinct()<3)return;
+  $('orderLocked').style.display='none';$('orderBox').style.display='';drawGraph2();
+}
+function drawGraph2(){
+  const cv=$('graph2'),g=cv.getContext('2d'),W=cv.width,H=cv.height,L=70,Rr=20,T=20,B=56;g.clearRect(0,0,W,H);
+  const pts=Object.values(results).sort((a,b)=>a.conc-b.conc),ymax=Math.max(0.5,Math.ceil(Math.max(...pts.map(p=>p.rate))*1.2*2)/2),xmax=2.2;
+  const X=c=>L+c/xmax*(W-L-Rr),Y=v=>T+(H-T-B)*(1-v/ymax);
+  g.strokeStyle='#C9D6DA';g.lineWidth=1;g.fillStyle='#56666F';g.font='14px Arial';g.textAlign='right';
+  const ys=ymax>6?1:0.5;for(let v=0;v<=ymax+1e-9;v+=ys){g.beginPath();g.moveTo(L,Y(v));g.lineTo(W-Rr,Y(v));g.stroke();g.fillText(v.toFixed(1),L-8,Y(v)+5)}
+  g.textAlign='center';for(let c=0;c<=xmax+1e-9;c+=0.2){g.beginPath();g.moveTo(X(c),T);g.lineTo(X(c),H-B);g.strokeStyle='#E6EEF0';g.stroke();g.fillText(c.toFixed(1),X(c),H-B+20)}
+  g.strokeStyle='#333';g.lineWidth=1.5;g.beginPath();g.moveTo(L,T);g.lineTo(L,H-B);g.lineTo(W-Rr,H-B);g.stroke();
+  g.fillStyle='#1B2A3A';g.font='15px Arial';g.fillText('Concentration of HCl / mol dm⁻³',L+(W-L-Rr)/2,H-12);
+  g.save();g.translate(18,T+(H-T-B)/2);g.rotate(-Math.PI/2);g.fillText('Initial rate / cm³ s⁻¹',0,0);g.restore();
+  const m=pts.reduce((a,p)=>a+p.conc*p.rate,0)/pts.reduce((a,p)=>a+p.conc*p.conc,0);S.grad=m;
+  g.strokeStyle='#7a8a92';g.lineWidth=1.5;g.setLineDash([6,5]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(xmax),Y(m*xmax));g.stroke();g.setLineDash([]);
+  g.fillStyle='#0B3C8F';pts.forEach(p=>{g.beginPath();g.arc(X(p.conc),Y(p.rate),6,0,6.3);g.fill()});
+  $('gradTxt').innerHTML=`The dashed line is the best straight line through the origin for your points. Its gradient is <b>${fmt(m,2)} cm³ s⁻¹ per mol dm⁻³</b>.`;
+}
+$('btnOrder').onclick=()=>{
+  const v=$('orderSel').value,m=S.grad||0;
+  if(v==='')return $('orderFb').innerHTML='<span class="bad">Choose an order first.</span>';
+  if(v==='1'){orderDone=true;$('orderFb').innerHTML=`<span class="ok">✔ First order with respect to HCl.</span> The points lie close to a straight line through the origin, so the initial rate is directly proportional to the concentration: doubling the concentration doubles the rate. Rate = <i>k</i>[HCl], with <i>k</i> about ${fmt(m,2)} cm³ s⁻¹ per mol dm⁻³. A higher concentration means more H<sup>+</sup> ions in each cm³, so more frequent collisions with the magnesium surface.`}
+  else if(v==='0')$('orderFb').innerHTML='<span class="bad">Zero order would give a horizontal line: the rate would not change with concentration. Look at how the points rise.</span>';
+  else $('orderFb').innerHTML='<span class="bad">Second order would give a curve that gets steeper (rate proportional to concentration squared), not a straight line through the origin.</span>';
+};
+// ---------- loop ----------
+function frame(now){
+  const dtReal=Math.min(.1,(now-last)/1000);last=now;
+  if(!paused){let sim=dtReal*speed;while(sim>1e-6){const d=Math.min(.1,sim);step(d);sim-=d}}
+  render();requestAnimationFrame(frame);
+}
+newRun();requestAnimationFrame(frame);
+window.__sim={get S(){return S},get results(){return results},speedSet:v=>{speed=v},trueRate,VMAX,VM};
+</script></body></html>
